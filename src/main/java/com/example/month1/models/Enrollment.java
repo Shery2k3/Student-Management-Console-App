@@ -10,7 +10,7 @@ public class Enrollment {
         this.id = id;
         this.studentId = studentId;
         this.courseId = courseId;
-//        this.semester = semester;
+//       this.semester = semester;
     }
 
     public Long getId() {
