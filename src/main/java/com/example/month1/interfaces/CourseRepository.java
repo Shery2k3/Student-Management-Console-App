@@ -11,4 +11,5 @@ public interface CourseRepository {
     Optional<Course> findById(Long id);
     List<Course> getAll();
     void remove(Long id);
+    Course update(Long id, String name, int creditHours);
 }

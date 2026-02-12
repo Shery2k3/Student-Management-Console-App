@@ -32,4 +32,11 @@ public class InMemCourseRepository implements CourseRepository {
     public void remove(Long id) {
         store.remove(id);
     }
+
+    @Override
+    public Course update(Long id, String name, int creditHours) {
+        Course course = new Course(id, name, creditHours);
+        store.put(id, course);
+        return course;
+    }
 }

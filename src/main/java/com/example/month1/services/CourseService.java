@@ -50,9 +50,8 @@ public class CourseService {
             return;
         }
 
-        Course updated = new Course(id, name, creditHours);
-        // TODO: Create update here aswell.
-//        repository.update(updated);
+        Course updated = repository.update(id, name, creditHours);
+        System.out.println("Updated course: " + updated);
     }
 
     public void deleteCourse(Long id) {

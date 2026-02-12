@@ -61,8 +61,6 @@ public class StudentService {
 
         Student updated = repository.update(id, name, email);
         System.out.println("Updated student: " + updated);
-        return;
-
     }
 
     public void deleteStudent(Long id) {
@@ -75,6 +73,5 @@ public class StudentService {
 
         repository.delete(id);
         System.out.println("Student with id " + id + " deleted.");
-        return;
     }
 }

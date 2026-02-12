@@ -152,7 +152,7 @@ public class ConsoleRunner implements CommandLineRunner {
                 case "4":
                     System.out.print("Enter course ID to update: ");
                     Long updateId = Long.parseLong(scanner.nextLine());
-                    System.out.print("Enter course name");
+                    System.out.print("Enter course name: ");
                     String newName = scanner.nextLine();
                     System.out.print("Enter new credit hours: ");
                     int newCreditHours = Integer.parseInt(scanner.nextLine());
