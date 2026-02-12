@@ -12,5 +12,5 @@ public interface StudentRepository {
     Optional<Student> findById(Long id);
     List<Student> getAll();
     void delete(Long id);
-    void update(Long id, String name, String email);
+    Student update(Long id, String name, String email);
 }

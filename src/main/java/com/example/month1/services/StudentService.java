@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+// FIXME: The services should verify beforehand if the student is valid and exists.
+
 @Service
 public class StudentService {
     private final StudentRepository repository;
@@ -56,9 +58,10 @@ public class StudentService {
         }
 
         Student student = existingStudent.get();
-        Student updated = new Student(student.getId(), name, email);
-        // FIXME: BELOW!
-//        repository.update(updated);
+
+        Student updated = repository.update(id, name, email);
+        System.out.println("Updated student: " + updated);
+        return;
 
     }
 

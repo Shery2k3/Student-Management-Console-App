@@ -36,8 +36,9 @@ public class InMemStudentRepository implements StudentRepository {
     }
 
     @Override
-    public void update(Long id, String name, String email) {
+    public Student update(Long id, String name, String email) {
         Student student = new Student(id, name, email);
         store.put(id, student);
+        return student;
     }
 }
