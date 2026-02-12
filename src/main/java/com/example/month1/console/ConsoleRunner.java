@@ -5,11 +5,13 @@ import com.example.month1.services.EnrollmentService;
 import com.example.month1.services.StudentService;
 import org.jspecify.annotations.NonNull;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.Scanner;
 
 @Component
+@Order(2) // Runs after DataSeeder
 public class ConsoleRunner implements CommandLineRunner {
     private final StudentService studentService;
     private final CourseService courseService;
