@@ -2,7 +2,9 @@ package com.example.month1.console;
 
 import com.example.month1.services.CourseService;
 import com.example.month1.services.EnrollmentService;
+import com.example.month1.services.GradeCalculationService;
 import com.example.month1.services.StudentService;
+import com.example.month1.services.TestResultService;
 import org.jspecify.annotations.NonNull;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
@@ -16,12 +18,17 @@ public class ConsoleRunner implements CommandLineRunner {
     private final StudentService studentService;
     private final CourseService courseService;
     private final EnrollmentService enrollmentService;
+    private final TestResultService testResultService;
+    private final GradeCalculationService gradeCalculationService;
     private final Scanner scanner;
 
-    public ConsoleRunner(StudentService service, StudentService studentService, CourseService courseService, EnrollmentService enrollmentService) {
+    public ConsoleRunner(StudentService studentService, CourseService courseService, EnrollmentService enrollmentService,
+                         TestResultService testResultService, GradeCalculationService gradeCalculationService) {
         this.studentService = studentService;
         this.courseService = courseService;
         this.enrollmentService = enrollmentService;
+        this.testResultService = testResultService;
+        this.gradeCalculationService = gradeCalculationService;
         this.scanner = new Scanner(System.in);
     }
 
@@ -51,6 +58,10 @@ public class ConsoleRunner implements CommandLineRunner {
                     handleEnrollmentManagement();
                     break;
 
+                case "4":
+                    handleGradeManagement();
+                    break;
+
                 default:
                     System.out.println("Invalid option. ");
             }
@@ -60,9 +71,10 @@ public class ConsoleRunner implements CommandLineRunner {
 
     private void showMainMenu() {
         System.out.println("\n=== MAIN MENU ===");
-        System.out.println("1. Student Management.");
-        System.out.println("2. Course Management.");
+        System.out.println("1. Student Management");
+        System.out.println("2. Course Management");
         System.out.println("3. Enrollments");
+        System.out.println("4. Test Results & Grades");
         System.out.println("0. Exit");
         System.out.println("Select an option");
     }
@@ -244,5 +256,94 @@ public class ConsoleRunner implements CommandLineRunner {
         Long courseId = Long.parseLong(scanner.nextLine());
         
         enrollmentService.unenrollStudentFromCourse(studentId, courseId);
+    }
+
+    private void handleGradeManagement() {
+        while (true) {
+            System.out.println("\n=== TEST RESULTS & GRADES ===");
+            System.out.println("1. Add Test Result");
+            System.out.println("2. View Test Results by Enrollment");
+            System.out.println("3. View All Test Results");
+            System.out.println("4. View Student's Course Grades");
+            System.out.println("5. View Student's Cumulative GPA");
+            System.out.println("6. Delete Test Result");
+            System.out.println("0. Back to Main Menu");
+
+            String choice = scanner.nextLine();
+
+            switch (choice) {
+                case "0":
+                    return;
+                case "1":
+                    addTestResultInteractive();
+                    break;
+                case "2":
+                    System.out.print("Enter Enrollment ID: ");
+                    Long enrollmentId = Long.parseLong(scanner.nextLine());
+                    testResultService.listTestResultsByEnrollment(enrollmentId);
+                    gradeCalculationService.displayCourseGrade(enrollmentId);
+                    break;
+                case "3":
+                    testResultService.listAllTestResults();
+                    break;
+                case "4":
+                    viewStudentCourseGrades();
+                    break;
+                case "5":
+                    System.out.print("Enter Student ID: ");
+                    Long studentId = Long.parseLong(scanner.nextLine());
+                    gradeCalculationService.displayStudentGPA(studentId);
+                    break;
+                case "6":
+                    System.out.print("Enter Test Result ID to delete: ");
+                    Long deleteId = Long.parseLong(scanner.nextLine());
+                    testResultService.deleteTestResult(deleteId);
+                    break;
+                default:
+                    System.out.println("Invalid option.");
+            }
+        }
+    }
+
+    private void addTestResultInteractive() {
+        System.out.println("\n--- All Students ---");
+        studentService.listAllStudents();
+        
+        System.out.print("\nEnter Student ID: ");
+        Long studentId = Long.parseLong(scanner.nextLine());
+        
+        System.out.println("\n--- Student's Enrollments ---");
+        enrollmentService.listEnrollmentsByStudent(studentId);
+        
+        System.out.print("\nEnter Enrollment ID: ");
+        Long enrollmentId = Long.parseLong(scanner.nextLine());
+        
+        System.out.println("\n--- Existing Test Results ---");
+        testResultService.listTestResultsByEnrollment(enrollmentId);
+        
+        System.out.print("\nEnter test name: ");
+        String testName = scanner.nextLine();
+        
+        System.out.print("Enter score earned: ");
+        double scoreEarned = Double.parseDouble(scanner.nextLine());
+        
+        System.out.print("Enter max score: ");
+        double scoreMax = Double.parseDouble(scanner.nextLine());
+        
+        testResultService.addTestResult(enrollmentId, testName, scoreEarned, scoreMax);
+        
+        // Show updated course grade
+        System.out.println();
+        gradeCalculationService.displayCourseGrade(enrollmentId);
+    }
+
+    private void viewStudentCourseGrades() {
+        System.out.println("\n--- All Students ---");
+        studentService.listAllStudents();
+        
+        System.out.print("\nEnter Student ID: ");
+        Long studentId = Long.parseLong(scanner.nextLine());
+        
+        gradeCalculationService.displayStudentGPA(studentId);
     }
 }
