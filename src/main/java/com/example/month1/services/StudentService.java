@@ -61,4 +61,17 @@ public class StudentService {
 //        repository.update(updated);
 
     }
+
+    public void deleteStudent(Long id) {
+        Optional<Student> existingStudent = repository.findById(id);
+
+        if (existingStudent.isEmpty()) {
+            System.out.println("Student with id " + id + " not found.");
+            return;
+        }
+
+        repository.delete(id);
+        System.out.println("Student with id " + id + " deleted.");
+        return;
+    }
 }
