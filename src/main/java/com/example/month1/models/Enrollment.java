@@ -45,5 +45,12 @@ public class Enrollment {
         this.semester = semester;
     }
 
+    @Override
+    public String toString() {
+        return "Enrollment{id=" + id +
+                ", studentId=" + studentId +
+                ", courseId=" + courseId +
+                ", semester='" + (semester != null ? semester : "N/A") + "'}";
+    }
 
 }

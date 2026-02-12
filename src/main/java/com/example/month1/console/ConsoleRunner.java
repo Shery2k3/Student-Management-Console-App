@@ -138,7 +138,7 @@ public class ConsoleRunner implements CommandLineRunner {
                     System.out.print("Enter course name: ");
                     String name = scanner.nextLine();
                     System.out.print("Enter course's credit hours: ");
-                    int creditHours = scanner.nextInt();
+                    int creditHours = Integer.parseInt(scanner.nextLine());
                     courseService.addCourse(name, creditHours);
                     break;
                 case "2":
@@ -172,8 +172,13 @@ public class ConsoleRunner implements CommandLineRunner {
     private void handleEnrollmentManagement() {
         while (true) {
             System.out.println("\n=== ENROLLMENT MANAGEMENT ===");
-            System.out.println("1. Enroll Student in a Course.");
-            System.out.println("2. List All Enrollments.");
+            System.out.println("1. Enroll Student in a Course");
+            System.out.println("2. List All Enrollments");
+            System.out.println("3. View Student's Enrollments");
+            System.out.println("4. View Course's Enrollments");
+            System.out.println("5. Unenroll Student from Course");
+            System.out.println("6. Find Enrollment by ID");
+            System.out.println("0. Back to Main Menu");
 
             String choice = scanner.nextLine();
 
@@ -181,18 +186,61 @@ public class ConsoleRunner implements CommandLineRunner {
                 case "0":
                     return;
                 case "1":
-                    System.out.print("Enter Student ID: ");
-                    Long studentId = Long.parseLong(scanner.nextLine());
-                    System.out.print("Enter course ID: ");
-                    Long courseId = Long.parseLong(scanner.nextLine());
-                    enrollmentService.enrollStudentInCourse(studentId, courseId);
+                    enrollStudentInteractive();
                     break;
                 case "2":
                     enrollmentService.listAllEnrollments();
+                    break;
+                case "3":
+                    System.out.print("Enter Student ID: ");
+                    Long studentId = Long.parseLong(scanner.nextLine());
+                    enrollmentService.listEnrollmentsByStudent(studentId);
+                    break;
+                case "4":
+                    System.out.print("Enter Course ID: ");
+                    Long courseId = Long.parseLong(scanner.nextLine());
+                    enrollmentService.listEnrollmentsByCourse(courseId);
+                    break;
+                case "5":
+                    unenrollStudentInteractive();
+                    break;
+                case "6":
+                    System.out.print("Enter Enrollment ID: ");
+                    Long id = Long.parseLong(scanner.nextLine());
+                    enrollmentService.findEnrollmentById(id);
                     break;
                 default:
                     System.out.println("Invalid option.");
             }
         }
+    }
+
+    private void enrollStudentInteractive() {
+        System.out.println("\n--- All the available students ---");
+        studentService.listAllStudents();
+        
+        System.out.print("\nEnter Student ID: ");
+        Long studentId = Long.parseLong(scanner.nextLine());
+        
+        System.out.println("\n--- All the available courses ---");
+        courseService.listAllCourses();
+        
+        System.out.print("\nEnter Course ID: ");
+        Long courseId = Long.parseLong(scanner.nextLine());
+        
+        enrollmentService.enrollStudentInCourse(studentId, courseId);
+    }
+
+    private void unenrollStudentInteractive() {
+        System.out.print("Enter Student ID: ");
+        Long studentId = Long.parseLong(scanner.nextLine());
+        
+        System.out.println("\n--- This student's current enrollments ---");
+        enrollmentService.listEnrollmentsByStudent(studentId);
+        
+        System.out.print("\nEnter Course ID to unenroll from: ");
+        Long courseId = Long.parseLong(scanner.nextLine());
+        
+        enrollmentService.unenrollStudentFromCourse(studentId, courseId);
     }
 }
