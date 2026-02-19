@@ -20,7 +20,7 @@ public class GradeCalculationService {
     private final StudentRepository studentRepository;
     private final CourseRepository courseRepository;
 
-    public GradeCalculationService(TestResultRepository testResultRepository, EnrollmentRepository enrollmentRepository, 
+    public GradeCalculationService(TestResultRepository testResultRepository, EnrollmentRepository enrollmentRepository,
                                    StudentRepository studentRepository, CourseRepository courseRepository) {
         this.testResultRepository = testResultRepository;
         this.enrollmentRepository = enrollmentRepository;
@@ -29,14 +29,14 @@ public class GradeCalculationService {
     }
 
     /**
-     * Calculate the average grade for a specific enrollment
-     * Returns -1 if no test results exist
+     * Calculate the average grade for a specific enrollment.
+     * Returns -1 if no test results exist.
      */
     public double calculateCourseGrade(Long enrollmentId) {
         List<TestResult> testResults = testResultRepository.findByEnrollmentId(enrollmentId);
-        
+
         if (testResults.isEmpty()) {
-            return -1.0; // No grade yet
+            return -1.0;
         }
 
         double sum = 0.0;
@@ -48,7 +48,7 @@ public class GradeCalculationService {
     }
 
     /**
-     * Convert percentage to letter grade
+     * Convert percentage to letter grade.
      */
     public String getLetterGrade(double percentage) {
         if (percentage < 0) return "N/A";
@@ -67,7 +67,7 @@ public class GradeCalculationService {
     }
 
     /**
-     * Convert letter grade to GPA points (4.0 scale)
+     * Convert letter grade to GPA points (4.0 scale).
      */
     public double convertToGPA(String letterGrade) {
         return switch (letterGrade) {
@@ -88,7 +88,8 @@ public class GradeCalculationService {
     }
 
     /**
-     * Calculate cumulative GPA for a student across all enrollments
+     * Calculate cumulative GPA for a student across all enrollments.
+     * Returns -1 if the student has no graded courses.
      */
     public double calculateCumulativeGPA(Long studentId) {
         Optional<Student> student = studentRepository.findById(studentId);
@@ -97,9 +98,9 @@ public class GradeCalculationService {
         }
 
         List<Enrollment> enrollments = enrollmentRepository.findByStudentId(studentId);
-        
+
         if (enrollments.isEmpty()) {
-            return -1.0; // No enrollments
+            return -1.0;
         }
 
         double totalGradePoints = 0.0;
@@ -107,15 +108,14 @@ public class GradeCalculationService {
 
         for (Enrollment enrollment : enrollments) {
             double courseGrade = calculateCourseGrade(enrollment.getId());
-            
-            // Only include courses that have grades
+
             if (courseGrade >= 0) {
                 Optional<Course> course = courseRepository.findById(enrollment.getCourseId());
                 if (course.isPresent()) {
                     String letterGrade = getLetterGrade(courseGrade);
                     double gradePoints = convertToGPA(letterGrade);
                     int creditHours = course.get().getCreditHours();
-                    
+
                     totalGradePoints += (gradePoints * creditHours);
                     totalCreditHours += creditHours;
                 }
@@ -126,93 +126,6 @@ public class GradeCalculationService {
             return totalGradePoints / totalCreditHours;
         }
 
-        return -1.0; // No graded courses
-    }
-
-    /**
-     * Display student's GPA with detailed breakdown
-     */
-    public void displayStudentGPA(Long studentId) {
-        Optional<Student> student = studentRepository.findById(studentId);
-        if (student.isEmpty()) {
-            System.out.println("Student with id " + studentId + " not found.");
-            return;
-        }
-
-        System.out.println("\n=== GPA Report for " + student.get().getName() + " ===");
-
-        List<Enrollment> enrollments = enrollmentRepository.findByStudentId(studentId);
-        
-        if (enrollments.isEmpty()) {
-            System.out.println("No enrollments found.");
-            return;
-        }
-
-        System.out.println("\nCourse Grades:");
-        System.out.println("─────────────────────────────────────────────────────────");
-
-        boolean hasGrades = false;
-
-        for (Enrollment enrollment : enrollments) {
-            Optional<Course> course = courseRepository.findById(enrollment.getCourseId());
-            if (course.isPresent()) {
-                double courseGrade = calculateCourseGrade(enrollment.getId());
-                String courseName = course.get().getName();
-                int creditHours = course.get().getCreditHours();
-                
-                if (courseGrade >= 0) {
-                    String letterGrade = getLetterGrade(courseGrade);
-                    double gpaPoints = convertToGPA(letterGrade);
-                    System.out.printf("%s (%d credits): %.1f%% (%s) - %.1f GPA points%n", 
-                        courseName, creditHours, courseGrade, letterGrade, gpaPoints);
-                    hasGrades = true;
-                } else {
-                    System.out.printf("%s (%d credits): No grade yet%n", courseName, creditHours);
-                }
-            }
-        }
-
-        System.out.println("─────────────────────────────────────────────────────────");
-
-        if (hasGrades) {
-            double cumulativeGPA = calculateCumulativeGPA(studentId);
-            System.out.printf("Cumulative GPA: %.2f%n", cumulativeGPA);
-        } else {
-            System.out.println("Cumulative GPA: N/A (no completed courses with grades)");
-        }
-        System.out.println();
-    }
-
-    /**
-     * Display course grade for a specific enrollment
-     */
-    public void displayCourseGrade(Long enrollmentId) {
-        Optional<Enrollment> enrollment = enrollmentRepository.findById(enrollmentId);
-        if (enrollment.isEmpty()) {
-            System.out.println("Enrollment with id " + enrollmentId + " not found.");
-            return;
-        }
-
-        Optional<Course> course = courseRepository.findById(enrollment.get().getCourseId());
-        Optional<Student> student = studentRepository.findById(enrollment.get().getStudentId());
-
-        if (course.isEmpty() || student.isEmpty()) {
-            System.out.println("Invalid enrollment data.");
-            return;
-        }
-
-        double courseGrade = calculateCourseGrade(enrollmentId);
-
-        System.out.println("\n=== Course Grade ===");
-        System.out.println("Student: " + student.get().getName());
-        System.out.println("Course: " + course.get().getName() + " (" + course.get().getCreditHours() + " credits)");
-
-        if (courseGrade >= 0) {
-            String letterGrade = getLetterGrade(courseGrade);
-            System.out.printf("Grade: %.1f%% (%s)%n", courseGrade, letterGrade);
-        } else {
-            System.out.println("Grade: No test results yet");
-        }
-        System.out.println();
+        return -1.0;
     }
 }
