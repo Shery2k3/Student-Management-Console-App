@@ -34,8 +34,8 @@ public class InMemCourseRepository implements CourseRepository {
     }
 
     @Override
-    public Course update(Long id, String name, int creditHours) {
-        Course course = new Course(id, name, creditHours);
+    public Course update(Long id, String name, int creditHours, Long professorId) {
+        Course course = new Course(id, name, creditHours, professorId);
         store.put(id, course);
         return course;
     }

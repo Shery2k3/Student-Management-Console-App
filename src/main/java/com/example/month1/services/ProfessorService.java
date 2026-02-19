@@ -31,4 +31,21 @@ public class ProfessorService {
         return repository.findById(id);
     }
 
+    public Professor updateProfessor(Long id, String name, String email) {
+        if (!email.contains("@")) throw new IllegalArgumentException("Email is not valid.");
+
+        Optional<Professor> existing = repository.findById(id);
+        if (existing.isEmpty()) return null;
+
+        return repository.update(id, name, email);
+    }
+
+    public boolean deleteProfessor(Long id) {
+        Optional<Professor> existing = repository.findById(id);
+        if (existing.isEmpty()) return false;
+
+        repository.delete(id);
+        return true;
+    }
+
 }

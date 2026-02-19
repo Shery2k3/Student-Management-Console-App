@@ -15,8 +15,8 @@ public class CourseService {
         this.repository = repository;
     }
 
-    public void addCourse(String name, int creditHours) {
-        Course course = new Course(null, name, creditHours);
+    public void addCourse(String name, int creditHours, Long professorId) {
+        Course course = new Course(null, name, creditHours, professorId);
         repository.save(course);
         System.out.println("Course added with id: " + course.getId());
     }
@@ -38,7 +38,7 @@ public class CourseService {
         }
     }
 
-    public void updateCourse(Long id, String name, int creditHours) {
+    public void updateCourse(Long id, String name, int creditHours, Long professorId) {
         Optional<Course> existing = repository.findById(id);
         if (existing.isEmpty()) {
             System.out.println("Course with id " + id + " not found.");
@@ -50,7 +50,7 @@ public class CourseService {
             return;
         }
 
-        Course updated = repository.update(id, name, creditHours);
+        Course updated = repository.update(id, name, creditHours, professorId);
         System.out.println("Updated course: " + updated);
     }
 

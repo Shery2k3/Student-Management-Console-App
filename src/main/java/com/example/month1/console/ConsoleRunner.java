@@ -3,8 +3,10 @@ package com.example.month1.console;
 import com.example.month1.services.CourseService;
 import com.example.month1.services.EnrollmentService;
 import com.example.month1.services.GradeCalculationService;
+import com.example.month1.services.ProfessorService;
 import com.example.month1.services.StudentService;
 import com.example.month1.services.TestResultService;
+import com.example.month1.models.Professor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
@@ -20,15 +22,18 @@ public class ConsoleRunner implements CommandLineRunner {
     private final EnrollmentService enrollmentService;
     private final TestResultService testResultService;
     private final GradeCalculationService gradeCalculationService;
+    private final ProfessorService professorService;
     private final Scanner scanner;
 
     public ConsoleRunner(StudentService studentService, CourseService courseService, EnrollmentService enrollmentService,
-                         TestResultService testResultService, GradeCalculationService gradeCalculationService) {
+                         TestResultService testResultService, GradeCalculationService gradeCalculationService,
+                         ProfessorService professorService) {
         this.studentService = studentService;
         this.courseService = courseService;
         this.enrollmentService = enrollmentService;
         this.testResultService = testResultService;
         this.gradeCalculationService = gradeCalculationService;
+        this.professorService = professorService;
         this.scanner = new Scanner(System.in);
     }
 
@@ -62,6 +67,10 @@ public class ConsoleRunner implements CommandLineRunner {
                     handleGradeManagement();
                     break;
 
+                case "5":
+                    handleProfessorManagement();
+                    break;
+
                 default:
                     System.out.println("Invalid option. ");
             }
@@ -75,6 +84,7 @@ public class ConsoleRunner implements CommandLineRunner {
         System.out.println("2. Course Management");
         System.out.println("3. Enrollments");
         System.out.println("4. Test Results & Grades");
+        System.out.println("5. Professor Management");
         System.out.println("0. Exit");
         System.out.println("Select an option");
     }
@@ -153,7 +163,8 @@ public class ConsoleRunner implements CommandLineRunner {
                     String name = scanner.nextLine();
                     System.out.print("Enter course's credit hours: ");
                     int creditHours = Integer.parseInt(scanner.nextLine());
-                    courseService.addCourse(name, creditHours);
+                    Long profId = readValidLong("Enter professor ID (0 for none): ");
+                    courseService.addCourse(name, creditHours, profId == 0 ? null : profId);
                     break;
                 case "2":
                     courseService.listAllCourses();
@@ -170,7 +181,8 @@ public class ConsoleRunner implements CommandLineRunner {
                     String newName = scanner.nextLine();
                     System.out.print("Enter new credit hours: ");
                     int newCreditHours = Integer.parseInt(scanner.nextLine());
-                    courseService.updateCourse(updateId, newName, newCreditHours);
+                    Long newProfId = readValidLong("Enter professor ID (0 for none): ");
+                    courseService.updateCourse(updateId, newName, newCreditHours, newProfId == 0 ? null : newProfId);
                     break;
                 case "5":
                     System.out.print("Enter course ID to delete: ");
@@ -345,6 +357,82 @@ public class ConsoleRunner implements CommandLineRunner {
         Long studentId = Long.parseLong(scanner.nextLine());
         
         gradeCalculationService.displayStudentGPA(studentId);
+    }
+
+    private void handleProfessorManagement() {
+        while (true) {
+            System.out.println("\n=== PROFESSOR MANAGEMENT ===");
+            System.out.println("1. Register Professor");
+            System.out.println("2. List All Professors");
+            System.out.println("3. Find Professor By ID");
+            System.out.println("4. Update Professor");
+            System.out.println("5. Delete Professor");
+            System.out.println("0. Back to Main Menu");
+
+            String choice = scanner.nextLine();
+
+            switch (choice) {
+                case "0":
+                    return;
+                case "1":
+                    System.out.print("Enter professor name: ");
+                    String name = scanner.nextLine();
+                    System.out.print("Enter professor email: ");
+                    String email = scanner.nextLine();
+                    try {
+                        Professor created = professorService.registerProfessor(name, email);
+                        System.out.println("Professor registered with id: " + created.getId());
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Error: " + e.getMessage());
+                    }
+                    break;
+                case "2":
+                    java.util.List<Professor> professors = professorService.getAllProfessors();
+                    if (professors.isEmpty()) {
+                        System.out.println("No professors found.");
+                    } else {
+                        professors.forEach(System.out::println);
+                    }
+                    break;
+                case "3":
+                    Long findId = readValidLong("Enter Professor ID: ");
+                    java.util.Optional<Professor> found = professorService.findProfessorById(findId);
+                    if (found.isPresent()) {
+                        System.out.println("Professor found: " + found.get());
+                    } else {
+                        System.out.println("Professor with id " + findId + " not found.");
+                    }
+                    break;
+                case "4":
+                    Long updateId = readValidLong("Enter Professor ID to update: ");
+                    System.out.print("Enter new name: ");
+                    String newName = scanner.nextLine();
+                    System.out.print("Enter new email: ");
+                    String newEmail = scanner.nextLine();
+                    try {
+                        Professor updated = professorService.updateProfessor(updateId, newName, newEmail);
+                        if (updated != null) {
+                            System.out.println("Updated professor: " + updated);
+                        } else {
+                            System.out.println("Professor with id " + updateId + " not found.");
+                        }
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Error: " + e.getMessage());
+                    }
+                    break;
+                case "5":
+                    Long deleteId = readValidLong("Enter Professor ID to delete: ");
+                    boolean deleted = professorService.deleteProfessor(deleteId);
+                    if (deleted) {
+                        System.out.println("Professor with id " + deleteId + " deleted successfully.");
+                    } else {
+                        System.out.println("Professor with id " + deleteId + " not found.");
+                    }
+                    break;
+                default:
+                    System.out.println("Invalid option.");
+            }
+        }
     }
 
     private Long readValidLong(String prompt) {

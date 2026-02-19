@@ -13,6 +13,10 @@ public class Course {
         this.professorId = professorId;
     }
 
+    public Course(Long id, String name, int creditHours) {
+        this(id, name, creditHours, null);
+    }
+
     public Long getId() {
         return id;
     }

@@ -2,10 +2,12 @@ package com.example.month1.config;
 
 import com.example.month1.interfaces.CourseRepository;
 import com.example.month1.interfaces.EnrollmentRepository;
+import com.example.month1.interfaces.ProfessorRepository;
 import com.example.month1.interfaces.StudentRepository;
 import com.example.month1.interfaces.TestResultRepository;
 import com.example.month1.models.Course;
 import com.example.month1.models.Enrollment;
+import com.example.month1.models.Professor;
 import com.example.month1.models.Student;
 import com.example.month1.models.TestResult;
 import org.springframework.boot.CommandLineRunner;
@@ -22,7 +24,8 @@ public class DataSeeder {
             StudentRepository studentRepository,
             CourseRepository courseRepository,
             EnrollmentRepository enrollmentRepository,
-            TestResultRepository testResultRepository) {
+            TestResultRepository testResultRepository,
+            ProfessorRepository professorRepository) {
         
         return args -> {
             System.out.println("\n=== Seeding Initial Data ===");
@@ -42,12 +45,23 @@ public class DataSeeder {
             
             System.out.println("Created 5 students");
             
-            // Seed Courses
-            Course course1 = new Course(null, "Introduction to Programming", 3);
-            Course course2 = new Course(null, "Data Structures & Algorithms", 4);
-            Course course3 = new Course(null, "Database Management Systems", 3);
-            Course course4 = new Course(null, "Web Development", 3);
-            Course course5 = new Course(null, "Software Engineering", 4);
+            // Seed Professors
+            Professor prof1 = new Professor(null, "Dr. Sarah Williams", "s.williams@university.edu");
+            Professor prof2 = new Professor(null, "Dr. James Chen", "j.chen@university.edu");
+            Professor prof3 = new Professor(null, "Dr. Maria Garcia", "m.garcia@university.edu");
+            
+            professorRepository.save(prof1);
+            professorRepository.save(prof2);
+            professorRepository.save(prof3);
+            
+            System.out.println("Created 3 professors");
+            
+            // Seed Courses (with professor assignments)
+            Course course1 = new Course(null, "Introduction to Programming", 3, prof1.getId());
+            Course course2 = new Course(null, "Data Structures & Algorithms", 4, prof1.getId());
+            Course course3 = new Course(null, "Database Management Systems", 3, prof2.getId());
+            Course course4 = new Course(null, "Web Development", 3, prof3.getId());
+            Course course5 = new Course(null, "Software Engineering", 4, prof2.getId());
             
             courseRepository.save(course1);
             courseRepository.save(course2);
