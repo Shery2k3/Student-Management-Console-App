@@ -5,6 +5,7 @@ import com.example.month1.models.TestResult;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Repository
 public class InMemTestResultRepository implements TestResultRepository {
@@ -35,7 +36,9 @@ public class InMemTestResultRepository implements TestResultRepository {
     }
 
     @Override
-    public Optional<TestResult> findByEnrollmentId(Long id) {
-        return Optional.empty();
+    public List<TestResult> findByEnrollmentId(Long enrollmentId) {
+        return store.values().stream()
+                .filter(t -> t.getEnrollmentId().equals(enrollmentId))
+                .collect(Collectors.toList());
     }
 }

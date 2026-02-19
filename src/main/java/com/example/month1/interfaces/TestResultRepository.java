@@ -9,6 +9,6 @@ public interface TestResultRepository {
     void save(TestResult testResult);
     Optional<TestResult> findById(Long id);
     List<TestResult> getAll();
+    List<TestResult> findByEnrollmentId(Long enrollmentId);
     void delete(Long id);
-    Optional<TestResult> findByEnrollmentId(Long id);
 }

@@ -7,8 +7,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
-// FIXME: The services should verify beforehand if the student is valid and exists.
-
 @Service
 public class StudentService {
     private final StudentRepository repository;
@@ -17,61 +15,36 @@ public class StudentService {
         this.repository = repository;
     }
 
-    public void registerStudent (String name, String email) {
-        if (!email.contains("@")) {
-            System.out.println("Invalid email format");
-            return;
-        }
+    public Student registerStudent(String name, String email) {
+        if (!email.contains("@")) throw new IllegalArgumentException("Invalid email format.");
+
         Student newStudent = new Student(null, name, email);
         repository.save(newStudent);
-        System.out.println("New student created with id: " + newStudent.getId());
-
+        return newStudent;
     }
 
-    public void listAllStudents() {
-        List<Student> students = repository.getAll();
-        if (students.isEmpty())
-            System.out.println("No students found.");
-        else
-            students.forEach(System.out::println);
+    public List<Student> getAllStudents() {
+        return repository.getAll();
     }
 
-    public void findStudentById(Long id) {
-        Optional<Student> student = repository.findById(id);
-        if (student.isPresent()) {
-            System.out.println("Student found: " + student.get());
-        } else {
-            System.out.println("Student with id " + id + " not found.");
-        }
+    public Optional<Student> findStudentById(Long id) {
+        return repository.findById(id);
     }
 
-    public void updateStudent(Long id, String name, String email) {
-        Optional<Student> existingStudent = repository.findById(id);
-        if (existingStudent.isEmpty()) {
-            System.out.println("Student with id " + id + "not found.");
-            return;
-        }
+    public Student updateStudent(Long id, String name, String email) {
+        if (!email.contains("@")) throw new IllegalArgumentException("Invalid email format.");
 
-        if (!email.contains("@")) {
-            System.out.println("Invalid email format.");
-            return;
-        }
+        Optional<Student> existing = repository.findById(id);
+        if (existing.isEmpty()) return null;
 
-        Student student = existingStudent.get();
-
-        Student updated = repository.update(id, name, email);
-        System.out.println("Updated student: " + updated);
+        return repository.update(id, name, email);
     }
 
-    public void deleteStudent(Long id) {
-        Optional<Student> existingStudent = repository.findById(id);
-
-        if (existingStudent.isEmpty()) {
-            System.out.println("Student with id " + id + " not found.");
-            return;
-        }
+    public boolean deleteStudent(Long id) {
+        Optional<Student> existing = repository.findById(id);
+        if (existing.isEmpty()) return false;
 
         repository.delete(id);
-        System.out.println("Student with id " + id + " deleted.");
+        return true;
     }
 }

@@ -17,99 +17,58 @@ public class EnrollmentService {
     private final StudentRepository studentRepository;
     private final CourseRepository courseRepository;
 
-    public EnrollmentService(EnrollmentRepository repository, EnrollmentRepository enrollmentRepository, StudentRepository studentRepository, CourseRepository courseRepository) {
+    public EnrollmentService(EnrollmentRepository enrollmentRepository, StudentRepository studentRepository, CourseRepository courseRepository) {
         this.enrollmentRepository = enrollmentRepository;
         this.studentRepository = studentRepository;
         this.courseRepository = courseRepository;
     }
 
-    // TODO: Validate Student and course IDs before enrolling AND enrolling by name
-    public void enrollStudentInCourse(Long studentId, Long courseId) {
+    public Enrollment enrollStudentInCourse(Long studentId, Long courseId) {
+        Optional<Student> student = studentRepository.findById(studentId);
+        if (student.isEmpty()) return null;
+
+        Optional<Course> course = courseRepository.findById(courseId);
+        if (course.isEmpty()) return null;
+
         Enrollment newEnroll = new Enrollment(null, studentId, courseId);
         enrollmentRepository.save(newEnroll);
-        System.out.println("Student with id: " + studentId + "enrolled in course id: " + courseId);
+        return newEnroll;
     }
 
-    public void listAllEnrollments() {
-        List<Enrollment> enrollments = enrollmentRepository.getAll();
-        if (enrollments.isEmpty())
-            System.out.println("No enrollments yet.");
-        else
-            enrollments.forEach(System.out::println);
+    public List<Enrollment> getAllEnrollments() {
+        return enrollmentRepository.getAll();
     }
 
-    public void findEnrollmentById(Long id) {
-        Optional<Enrollment> enrollment = enrollmentRepository.findById(id);
-        if (enrollment.isPresent()) {
-            System.out.println("Enrollment found: " + enrollment.get());
-        } else {
-            System.out.println("Enrollment with id " + id + " not found.");
-        }
+    public Optional<Enrollment> findEnrollmentById(Long id) {
+        return enrollmentRepository.findById(id);
     }
 
-    public void listEnrollmentsByStudent(Long studentId) {
-        Optional<Student> student = studentRepository.findById(studentId);
-        if (student.isEmpty()) {
-            System.out.println("Student with id " + studentId + " not found.");
-            return;
-        }
-
-        List<Enrollment> enrollments = enrollmentRepository.getAll();
-        List<Enrollment> studentEnrollments = enrollments.stream()
-                .filter(e -> e.getStudentId().equals(studentId))
-                .toList();
-
-        if (studentEnrollments.isEmpty()) {
-            System.out.println("No enrollments found for student: " + student.get().getName());
-        } else {
-            System.out.println("Enrollments for " + student.get().getName() + ":");
-            studentEnrollments.forEach(System.out::println);
-        }
+    public List<Enrollment> getEnrollmentsByStudent(Long studentId) {
+        return enrollmentRepository.findByStudentId(studentId);
     }
 
-    public void listEnrollmentsByCourse(Long courseId) {
-        Optional<Course> course = courseRepository.findById(courseId);
-        if (course.isEmpty()) {
-            System.out.println("Course with id " + courseId + " not found.");
-            return;
-        }
-
-        List<Enrollment> enrollments = enrollmentRepository.getAll();
-        List<Enrollment> courseEnrollments = enrollments.stream()
-                .filter(e -> e.getCourseId().equals(courseId))
-                .toList();
-
-        if (courseEnrollments.isEmpty()) {
-            System.out.println("No enrollments found for course: " + course.get().getName());
-        } else {
-            System.out.println("Enrollments for " + course.get().getName() + ":");
-            courseEnrollments.forEach(System.out::println);
-        }
+    public List<Enrollment> getEnrollmentsByCourse(Long courseId) {
+        return enrollmentRepository.findByCourseId(courseId);
     }
 
-    public void unenrollStudentFromCourse(Long studentId, Long courseId) {
+    public boolean unenrollStudentFromCourse(Long studentId, Long courseId) {
         List<Enrollment> enrollments = enrollmentRepository.getAll();
         Optional<Enrollment> enrollment = enrollments.stream()
                 .filter(e -> e.getStudentId().equals(studentId) && e.getCourseId().equals(courseId))
                 .findFirst();
 
-        if (enrollment.isEmpty()) {
-            System.out.println("No enrollment found for student " + studentId + " in course " + courseId);
-            return;
-        }
+        if (enrollment.isEmpty()) return false;
 
         enrollmentRepository.delete(enrollment.get().getId());
-        System.out.println("Student unenrolled from course successfully.");
+        return true;
     }
 
-    public void deleteEnrollment(Long id) {
+    public boolean deleteEnrollment(Long id) {
         Optional<Enrollment> enrollment = enrollmentRepository.findById(id);
-        if (enrollment.isEmpty()) {
-            System.out.println("Enrollment with id " + id + " not found.");
-            return;
-        }
+        if (enrollment.isEmpty()) return false;
+
         enrollmentRepository.delete(id);
-        System.out.println("Enrollment with id " + id + " deleted successfully.");
+        return true;
     }
 
 }

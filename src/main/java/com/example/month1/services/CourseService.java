@@ -15,53 +15,35 @@ public class CourseService {
         this.repository = repository;
     }
 
-    public void addCourse(String name, int creditHours) {
-        Course course = new Course(null, name, creditHours);
+    public Course addCourse(String name, int creditHours, Long professorId) {
+        Course course = new Course(null, name, creditHours, professorId);
         repository.save(course);
-        System.out.println("Course added with id: " + course.getId());
+        return course;
     }
 
-    public void listAllCourses() {
-        List<Course> courses = repository.getAll();
-        if (courses.isEmpty())
-            System.out.println("No courses found.");
-        else
-            courses.forEach(System.out::println);
+    public List<Course> getAllCourses() {
+        return repository.getAll();
     }
 
-    public void findCourseById(Long id) {
-        Optional<Course> course = repository.findById(id);
-        if (course.isPresent()) {
-            System.out.println("Course found: " + course.get());
-        } else {
-            System.out.println("Course with id " + id + "not found.");
-        }
+    public Optional<Course> findCourseById(Long id) {
+        return repository.findById(id);
     }
 
-    public void updateCourse(Long id, String name, int creditHours) {
+    public Course updateCourse(Long id, String name, int creditHours, Long professorId) {
         Optional<Course> existing = repository.findById(id);
-        if (existing.isEmpty()) {
-            System.out.println("Course with id " + id + " not found.");
-            return;
-        }
+        if (existing.isEmpty()) return null;
 
-        if (creditHours <= 0) {
-            System.out.println("Credit hours must be positive.");
-            return;
-        }
+        if (creditHours <= 0) throw new IllegalArgumentException("Credit hours must be positive.");
 
-        Course updated = repository.update(id, name, creditHours);
-        System.out.println("Updated course: " + updated);
+        return repository.update(id, name, creditHours, professorId);
     }
 
-    public void deleteCourse(Long id) {
+    public boolean deleteCourse(Long id) {
         Optional<Course> course = repository.findById(id);
-        if (course.isEmpty()) {
-            System.out.println("Course with id " + id + "not found.");
-            return;
-        }
+        if (course.isEmpty()) return false;
+
         repository.remove(id);
-        System.out.println("Course with id " + id + " deleted successfully.");
+        return true;
     }
 
 }

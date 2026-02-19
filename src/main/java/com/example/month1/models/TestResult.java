@@ -2,16 +2,21 @@ package com.example.month1.models;
 
 public class TestResult {
     private Long id;
+    private Long enrollmentId;
     private String testName;
     private double scoreEarned;
     private double scoreMax;
-//    private double weight;
 
-    public TestResult(Long id, String testName, double scoreEarned, double scoreMax) {
+    public TestResult(Long id, Long enrollmentId, String testName, double scoreEarned, double scoreMax) {
         this.id = id;
+        this.enrollmentId = enrollmentId;
         this.testName = testName;
         this.scoreEarned = scoreEarned;
         this.scoreMax = scoreMax;
+    }
+
+    public double getPercentage() {
+        return (scoreEarned / scoreMax) * 100.0;
     }
 
     public Long getId() {
@@ -20,6 +25,14 @@ public class TestResult {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Long getEnrollmentId() {
+        return enrollmentId;
+    }
+
+    public void setEnrollmentId(Long enrollmentId) {
+        this.enrollmentId = enrollmentId;
     }
 
     public String getTestName() {
@@ -44,5 +57,14 @@ public class TestResult {
 
     public void setScoreMax(double scoreMax) {
         this.scoreMax = scoreMax;
+    }
+
+    @Override
+    public String toString() {
+        return "TestResult{id=" + id +
+                ", enrollmentId=" + enrollmentId +
+                ", testName='" + testName + '\'' +
+                ", score=" + scoreEarned + "/" + scoreMax +
+                " (" + String.format("%.1f", getPercentage()) + "%)}";
     }
 }

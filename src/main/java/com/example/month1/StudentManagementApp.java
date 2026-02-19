@@ -8,9 +8,7 @@ import org.springframework.context.ApplicationContext;
 public class StudentManagementApp {
 
 	public static void main(String[] args) {
-		ApplicationContext context;
-		context = SpringApplication.run(StudentManagementApp.class, args);
-//
+		ApplicationContext context = SpringApplication.run(StudentManagementApp.class, args);
 //		Student student = context.getBean("student", Student.class);
 //		student.test();
 
