@@ -29,7 +29,7 @@ public class InMemCourseRepository implements CourseRepository {
     }
 
     @Override
-    public void remove(Long id) {
+    public void delete(Long id) {
         store.remove(id);
     }
 

@@ -69,7 +69,7 @@ public class DataSeeder {
             courseRepository.save(course4);
             courseRepository.save(course5);
             
-            System.out.println("✓ Created 5 courses");
+            System.out.println("Created 5 courses");
             
             // Seed some Enrollments
             Enrollment enrollment1 = new Enrollment(null, student1.getId(), course1.getId());

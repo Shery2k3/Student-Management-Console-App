@@ -61,6 +61,12 @@ public class ProfessorService {
         Optional<Professor> existing = repository.findById(id);
         if (existing.isEmpty()) return false;
 
+        // Cascade: unassign this professor from all their courses
+        List<Course> assignedCourses = getCoursesByProfessor(id);
+        for (Course course : assignedCourses) {
+            courseRepository.update(course.getId(), course.getName(), course.getCreditHours(), null);
+        }
+
         repository.delete(id);
         return true;
     }

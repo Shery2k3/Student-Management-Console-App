@@ -10,6 +10,6 @@ public interface CourseRepository {
     void save(Course course);
     Optional<Course> findById(Long id);
     List<Course> getAll();
-    void remove(Long id);
+    void delete(Long id);
     Course update(Long id, String name, int creditHours, Long professorId);
 }

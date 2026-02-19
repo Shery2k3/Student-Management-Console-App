@@ -3,9 +3,11 @@ package com.example.month1.services;
 import com.example.month1.interfaces.CourseRepository;
 import com.example.month1.interfaces.EnrollmentRepository;
 import com.example.month1.interfaces.StudentRepository;
+import com.example.month1.interfaces.TestResultRepository;
 import com.example.month1.models.Course;
 import com.example.month1.models.Enrollment;
 import com.example.month1.models.Student;
+import com.example.month1.models.TestResult;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,11 +18,14 @@ public class EnrollmentService {
     private final EnrollmentRepository enrollmentRepository;
     private final StudentRepository studentRepository;
     private final CourseRepository courseRepository;
+    private final TestResultRepository testResultRepository;
 
-    public EnrollmentService(EnrollmentRepository enrollmentRepository, StudentRepository studentRepository, CourseRepository courseRepository) {
+    public EnrollmentService(EnrollmentRepository enrollmentRepository, StudentRepository studentRepository,
+                             CourseRepository courseRepository, TestResultRepository testResultRepository) {
         this.enrollmentRepository = enrollmentRepository;
         this.studentRepository = studentRepository;
         this.courseRepository = courseRepository;
+        this.testResultRepository = testResultRepository;
     }
 
     public Enrollment enrollStudentInCourse(Long studentId, Long courseId) {
@@ -29,6 +34,11 @@ public class EnrollmentService {
 
         Optional<Course> course = courseRepository.findById(courseId);
         if (course.isEmpty()) return null;
+
+        boolean alreadyEnrolled = enrollmentRepository.findByStudentId(studentId).stream()
+                .anyMatch(e -> e.getCourseId().equals(courseId));
+        if (alreadyEnrolled)
+            throw new IllegalArgumentException("Student is already enrolled in this course.");
 
         Enrollment newEnroll = new Enrollment(null, studentId, courseId);
         enrollmentRepository.save(newEnroll);
@@ -59,6 +69,10 @@ public class EnrollmentService {
 
         if (enrollment.isEmpty()) return false;
 
+        // Cascade: remove test results for this enrollment
+        List<TestResult> results = testResultRepository.findByEnrollmentId(enrollment.get().getId());
+        results.forEach(r -> testResultRepository.delete(r.getId()));
+
         enrollmentRepository.delete(enrollment.get().getId());
         return true;
     }
@@ -66,6 +80,10 @@ public class EnrollmentService {
     public boolean deleteEnrollment(Long id) {
         Optional<Enrollment> enrollment = enrollmentRepository.findById(id);
         if (enrollment.isEmpty()) return false;
+
+        // Cascade: remove test results for this enrollment
+        List<TestResult> results = testResultRepository.findByEnrollmentId(id);
+        results.forEach(r -> testResultRepository.delete(r.getId()));
 
         enrollmentRepository.delete(id);
         return true;

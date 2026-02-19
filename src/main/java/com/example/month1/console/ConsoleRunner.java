@@ -343,11 +343,15 @@ public class ConsoleRunner implements CommandLineRunner {
 
         Long courseId = readValidLong("\nEnter Course ID: ");
 
-        Enrollment result = enrollmentService.enrollStudentInCourse(studentId, courseId);
-        if (result != null) {
-            System.out.println("Student with id: " + studentId + " enrolled in course id: " + courseId + " (enrollment id: " + result.getId() + ")");
-        } else {
-            System.out.println("Failed to enroll. Check that both student and course IDs exist.");
+        try {
+            Enrollment result = enrollmentService.enrollStudentInCourse(studentId, courseId);
+            if (result != null) {
+                System.out.println("Student with id: " + studentId + " enrolled in course id: " + courseId + " (enrollment id: " + result.getId() + ")");
+            } else {
+                System.out.println("Failed to enroll. Check that both student and course IDs exist.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
         }
     }
 
