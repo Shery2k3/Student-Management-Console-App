@@ -40,7 +40,7 @@ public class DataSeeder {
             studentRepository.save(student4);
             studentRepository.save(student5);
             
-            System.out.println("✓ Created 5 students");
+            System.out.println("Created 5 students");
             
             // Seed Courses
             Course course1 = new Course(null, "Introduction to Programming", 3);
@@ -74,7 +74,7 @@ public class DataSeeder {
             enrollmentRepository.save(enrollment6);
             enrollmentRepository.save(enrollment7);
             
-            System.out.println("✓ Created 7 enrollments");
+            System.out.println("Created 7 enrollments");
             
             // Seed Test Results
             // Alice's Intro to Programming (enrollment1) - Multiple tests
@@ -114,7 +114,7 @@ public class DataSeeder {
             testResultRepository.save(test12);
             testResultRepository.save(test13);
             
-            System.out.println("✓ Created 13 test results");
+            System.out.println("Created 13 test results");
             System.out.println("=== Data Seeding Complete ===\n");
         };
     }

@@ -346,4 +346,28 @@ public class ConsoleRunner implements CommandLineRunner {
         
         gradeCalculationService.displayStudentGPA(studentId);
     }
+
+    private Long readValidLong(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String input = scanner.nextLine();
+            try {
+                return Long.parseLong(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Need a valid number.");
+            }
+        }
+    }
+
+    private double readValidDouble(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String input = scanner.nextLine();
+            try {
+                return Double.parseDouble(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Need a valid decimal number.");
+            }
+        }
+    }
 }
