@@ -76,4 +76,25 @@ public class EnrollmentService {
         enrollmentRepository.delete(enrollment.get());
         return true;
     }
+
+    @Transactional
+    public Enrollment updateAttendance(Long enrollmentId, double percentage) {
+        if (percentage < 0 || percentage > 100)
+            throw new IllegalArgumentException("Attendance must be between 0 and 100.");
+
+        Optional<Enrollment> enrollment = enrollmentRepository.findByIdWithDetails(enrollmentId);
+        if (enrollment.isEmpty()) return null;
+
+        Enrollment e = enrollment.get();
+        e.setAttendancePercentage(percentage);
+        return enrollmentRepository.save(e);
+    }
+
+    public boolean meetsMinimumAttendance(Long enrollmentId, double minPercentage) {
+        Optional<Enrollment> enrollment = enrollmentRepository.findById(enrollmentId);
+        if (enrollment.isEmpty()) return false;
+
+        Double attendance = enrollment.get().getAttendancePercentage();
+        return attendance != null && attendance >= minPercentage;
+    }
 }

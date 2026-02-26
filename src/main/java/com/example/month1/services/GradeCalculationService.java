@@ -17,6 +17,8 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class GradeCalculationService {
+    private static final double MIN_ATTENDANCE = 75.0;
+
     private final TestResultRepository testResultRepository;
     private final EnrollmentRepository enrollmentRepository;
     private final StudentRepository studentRepository;
@@ -130,6 +132,12 @@ public class GradeCalculationService {
 
             if (courseGrade >= 0) {
                 String letterGrade = getLetterGrade(courseGrade);
+
+                // fail the course if attendance is below minimum
+                if (!isAttendanceSufficient(enrollment)) {
+                    letterGrade = "F";
+                }
+
                 double gradePoints = convertToGPA(letterGrade);
                 int creditHours = course.getCreditHours();
 
@@ -143,5 +151,10 @@ public class GradeCalculationService {
         }
 
         return -1.0;
+    }
+
+    public boolean isAttendanceSufficient(Enrollment enrollment) {
+        Double attendance = enrollment.getAttendancePercentage();
+        return attendance == null || attendance >= MIN_ATTENDANCE;
     }
 }

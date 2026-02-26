@@ -60,6 +60,9 @@ public class ConsoleRunner implements CommandLineRunner {
                 case "5":
                     handleProfessorManagement();
                     break;
+                case "6":
+                    handleAttendanceManagement();
+                    break;
                 default:
                     System.out.println("Invalid option.");
             }
@@ -73,6 +76,7 @@ public class ConsoleRunner implements CommandLineRunner {
         System.out.println("3. Enrollments");
         System.out.println("4. Test Results & Grades");
         System.out.println("5. Professor Management");
+        System.out.println("6. Attendance Management");
         System.out.println("0. Exit");
         System.out.println("Select an option");
     }
@@ -555,9 +559,16 @@ public class ConsoleRunner implements CommandLineRunner {
 
                 if (courseGrade >= 0) {
                     String letterGrade = gradeCalculationService.getLetterGrade(courseGrade);
+                    if (!gradeCalculationService.isAttendanceSufficient(enrollment)) {
+                        letterGrade = "F";
+                    }
                     double gpaPoints = gradeCalculationService.convertToGPA(letterGrade);
-                    System.out.printf("%s (%d credits): %.1f%% (%s) - %.1f GPA points%n",
-                            courseName, credits, courseGrade, letterGrade, gpaPoints);
+                    String attendanceStr = enrollment.getAttendancePercentage() != null
+                            ? String.format("%.0f%%", enrollment.getAttendancePercentage()) : "N/A";
+                    String attendanceWarn = !gradeCalculationService.isAttendanceSufficient(enrollment)
+                            ? " [LOW ATTENDANCE - FAILED]" : "";
+                    System.out.printf("%s (%d credits): %.1f%% (%s) - %.1f GPA pts | Attendance: %s%s%n",
+                            courseName, credits, courseGrade, letterGrade, gpaPoints, attendanceStr, attendanceWarn);
                     hasGrades = true;
                 } else {
                     System.out.printf("%s (%d credits): No grade yet%n", courseName, credits);
@@ -741,6 +752,127 @@ public class ConsoleRunner implements CommandLineRunner {
                     System.out.println("Invalid option.");
             }
         }
+    }
+
+    // ==================== ATTENDANCE MANAGEMENT ====================
+
+    private void handleAttendanceManagement() {
+        while (true) {
+            System.out.println("\n=== ATTENDANCE MANAGEMENT ===");
+            System.out.println("1. Record/Update Attendance");
+            System.out.println("2. View Attendance for a Student");
+            System.out.println("3. View Attendance for a Course");
+            System.out.println("0. Back to Main Menu");
+
+            String choice = scanner.nextLine();
+
+            switch (choice) {
+                case "0":
+                    return;
+                case "1":
+                    recordAttendanceInteractive();
+                    break;
+                case "2":
+                    viewStudentAttendanceInteractive();
+                    break;
+                case "3":
+                    viewCourseAttendanceInteractive();
+                    break;
+                default:
+                    System.out.println("Invalid option.");
+            }
+        }
+    }
+
+    private void recordAttendanceInteractive() {
+        System.out.println("\n--- All Students ---");
+        List<Student> students = studentService.getAllStudents();
+        if (students.isEmpty()) {
+            System.out.println("No students found.");
+            return;
+        }
+        students.forEach(System.out::println);
+
+        Long studentId = readValidLong("\nEnter Student ID: ");
+
+        List<Enrollment> enrollments = enrollmentService.getEnrollmentsByStudent(studentId);
+        if (enrollments.isEmpty()) {
+            System.out.println("No enrollments found for this student.");
+            return;
+        }
+
+        System.out.println("\n--- Student's Enrollments ---");
+        enrollments.forEach(System.out::println);
+
+        Long enrollmentId = readValidLong("\nEnter Enrollment ID: ");
+        double percentage = readValidDouble("Enter attendance percentage (0-100): ");
+
+        try {
+            Enrollment updated = enrollmentService.updateAttendance(enrollmentId, percentage);
+            if (updated != null) {
+                System.out.println("Attendance updated: " + updated);
+            } else {
+                System.out.println("Enrollment with id " + enrollmentId + " not found.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    private void viewStudentAttendanceInteractive() {
+        Long studentId = readValidLong("Enter Student ID: ");
+        Optional<Student> studentOpt = studentService.findStudentById(studentId);
+        if (studentOpt.isEmpty()) {
+            System.out.println("Student with id " + studentId + " not found.");
+            return;
+        }
+
+        List<Enrollment> enrollments = enrollmentService.getEnrollmentsByStudent(studentId);
+        if (enrollments.isEmpty()) {
+            System.out.println("No enrollments found for " + studentOpt.get().getName());
+            return;
+        }
+
+        System.out.println("\n=== Attendance Report for " + studentOpt.get().getName() + " ===");
+        System.out.println("-------------------------------------------------------------");
+        for (Enrollment e : enrollments) {
+            String courseName = e.getCourse() != null ? e.getCourse().getName() : "Unknown";
+            String attendance = e.getAttendancePercentage() != null
+                    ? String.format("%.1f%%", e.getAttendancePercentage())
+                    : "Not recorded";
+            String warning = (e.getAttendancePercentage() != null && e.getAttendancePercentage() < 75.0)
+                    ? " ⚠ BELOW MINIMUM" : "";
+            System.out.printf("  %s: %s%s%n", courseName, attendance, warning);
+        }
+        System.out.println("-------------------------------------------------------------");
+    }
+
+    private void viewCourseAttendanceInteractive() {
+        Long courseId = readValidLong("Enter Course ID: ");
+        Optional<Course> courseOpt = courseService.findCourseById(courseId);
+        if (courseOpt.isEmpty()) {
+            System.out.println("Course with id " + courseId + " not found.");
+            return;
+        }
+
+        List<Enrollment> enrollments = enrollmentService.getEnrollmentsByCourse(courseId);
+        if (enrollments.isEmpty()) {
+            System.out.println("No enrollments found for " + courseOpt.get().getName());
+            return;
+        }
+
+        System.out.println("\n=== Attendance Report for " + courseOpt.get().getName() + " ===");
+        System.out.println("-------------------------------------------------------------");
+        for (Enrollment e : enrollments) {
+            String studentName = e.getStudent() != null ? e.getStudent().getName() : "Unknown";
+            String attendance = e.getAttendancePercentage() != null
+                    ? String.format("%.1f%%", e.getAttendancePercentage())
+                    : "Not recorded";
+            String warning = (e.getAttendancePercentage() != null && e.getAttendancePercentage() < 75.0)
+                    ? " ⚠ BELOW MINIMUM" : "";
+            System.out.printf("  %s: %s%s%n", studentName, attendance, warning);
+        }
+        System.out.println("-------------------------------------------------------------");
     }
 
     // ==================== UTILITY ====================

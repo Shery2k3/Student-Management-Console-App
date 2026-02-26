@@ -71,7 +71,24 @@ public class DataSeeder {
             Enrollment enrollment7 = enrollmentRepository.save(new Enrollment(null, student5, course5));
 
             System.out.println("Created 7 enrollments");
-            
+
+            // set attendance percentages
+            enrollment1.setAttendancePercentage(92.0);
+            enrollment2.setAttendancePercentage(88.5);
+            enrollment3.setAttendancePercentage(78.0);
+            enrollment4.setAttendancePercentage(95.0);
+            enrollment5.setAttendancePercentage(60.0); // below 75% - will cause a fail
+            enrollment6.setAttendancePercentage(82.0);
+            // enrollment7 left as null - "not recorded"
+            enrollmentRepository.save(enrollment1);
+            enrollmentRepository.save(enrollment2);
+            enrollmentRepository.save(enrollment3);
+            enrollmentRepository.save(enrollment4);
+            enrollmentRepository.save(enrollment5);
+            enrollmentRepository.save(enrollment6);
+
+            System.out.println("Set attendance percentages for enrollments");
+
             // Seed Test Results (with enrollment entity references)
             // Alice's Intro to Programming (enrollment1) - Multiple tests
             testResultRepository.save(new TestResult(null, enrollment1, "Midterm Exam", 85, 100));

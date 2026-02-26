@@ -27,6 +27,8 @@ public class Enrollment {
 
     private String semester;
 
+    private Double attendancePercentage;
+
     @OneToMany(mappedBy = "enrollment", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TestResult> testResults = new ArrayList<>();
 
@@ -41,6 +43,7 @@ public class Enrollment {
         return "Enrollment{id=" + id +
                 ", student=" + (student != null ? student.getName() + " (id=" + student.getId() + ")" : "N/A") +
                 ", course=" + (course != null ? course.getName() + " (id=" + course.getId() + ")" : "N/A") +
-                ", semester='" + (semester != null ? semester : "N/A") + "'}";
+                ", semester='" + (semester != null ? semester : "N/A") + "'" +
+                ", attendance=" + (attendancePercentage != null ? attendancePercentage + "%" : "N/A") + "}";
     }
 }
