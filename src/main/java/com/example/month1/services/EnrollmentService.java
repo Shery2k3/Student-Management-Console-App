@@ -38,7 +38,7 @@ public class EnrollmentService {
     }
 
     public List<Enrollment> getAllEnrollments() {
-        return enrollmentRepository.findAll();
+        return enrollmentRepository.findAllWithDetails();
     }
 
     public Optional<Enrollment> findEnrollmentById(Long id) {

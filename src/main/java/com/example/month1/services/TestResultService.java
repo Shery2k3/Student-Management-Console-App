@@ -36,11 +36,11 @@ public class TestResultService {
     }
 
     public List<TestResult> getAllTestResults() {
-        return testResultRepository.findAll();
+        return testResultRepository.findAllWithDetails();
     }
 
     public List<TestResult> getTestResultsByEnrollment(Long enrollmentId) {
-        return testResultRepository.findByEnrollmentId(enrollmentId);
+        return testResultRepository.findByEnrollmentIdWithDetails(enrollmentId);
     }
 
     public Optional<TestResult> findTestResultById(Long id) {

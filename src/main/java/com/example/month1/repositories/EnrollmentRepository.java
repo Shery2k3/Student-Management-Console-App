@@ -12,6 +12,9 @@ import java.util.Optional;
 @Repository
 public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
     // Queries to avoid N+1 problem. We just join all here
+    @Query("SELECT e FROM Enrollment e JOIN FETCH e.student JOIN FETCH e.course")
+    List<Enrollment> findAllWithDetails();
+
     @Query("SELECT e FROM Enrollment e JOIN FETCH e.student JOIN FETCH e.course WHERE e.student.id = :studentId")
     List<Enrollment> findByStudentId(@Param("studentId") Long studentId);
 
