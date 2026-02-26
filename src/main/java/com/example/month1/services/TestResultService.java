@@ -6,6 +6,7 @@ import com.example.month1.models.Enrollment;
 import com.example.month1.models.TestResult;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,17 +16,11 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class TestResultService {
     private final TestResultRepository testResultRepository;
     private final EnrollmentRepository enrollmentRepository;
     private final Validator validator;
-
-    public TestResultService(TestResultRepository testResultRepository, EnrollmentRepository enrollmentRepository,
-                             Validator validator) {
-        this.testResultRepository = testResultRepository;
-        this.enrollmentRepository = enrollmentRepository;
-        this.validator = validator;
-    }
 
     @Transactional
     public TestResult addTestResult(Long enrollmentId, String testName, double scoreEarned, double scoreMax) {

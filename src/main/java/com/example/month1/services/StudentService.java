@@ -4,6 +4,7 @@ import com.example.month1.repositories.StudentRepository;
 import com.example.month1.models.Student;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,14 +14,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class StudentService {
     private final StudentRepository repository;
     private final Validator validator;
-
-    public StudentService(StudentRepository repository, Validator validator) {
-        this.repository = repository;
-        this.validator = validator;
-    }
 
     @Transactional
     public Student registerStudent(String name, String email) {

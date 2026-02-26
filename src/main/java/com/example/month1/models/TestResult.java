@@ -3,8 +3,14 @@ package com.example.month1.models;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
+@NoArgsConstructor
 public class TestResult {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -23,8 +29,6 @@ public class TestResult {
     @Min(value = 1, message = "Max score must be at least 1")
     private double scoreMax;
 
-    public TestResult() {}
-
     public TestResult(Long id, Enrollment enrollment, String testName, double scoreEarned, double scoreMax) {
         this.id = id;
         this.enrollment = enrollment;
@@ -35,46 +39,6 @@ public class TestResult {
 
     public double getPercentage() {
         return (scoreEarned / scoreMax) * 100.0;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Enrollment getEnrollment() {
-        return enrollment;
-    }
-
-    public void setEnrollment(Enrollment enrollment) {
-        this.enrollment = enrollment;
-    }
-
-    public String getTestName() {
-        return testName;
-    }
-
-    public void setTestName(String testName) {
-        this.testName = testName;
-    }
-
-    public double getScoreEarned() {
-        return scoreEarned;
-    }
-
-    public void setScoreEarned(double scoreEarned) {
-        this.scoreEarned = scoreEarned;
-    }
-
-    public double getScoreMax() {
-        return scoreMax;
-    }
-
-    public void setScoreMax(double scoreMax) {
-        this.scoreMax = scoreMax;
     }
 
     @Override

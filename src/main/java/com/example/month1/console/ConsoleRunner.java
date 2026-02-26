@@ -11,6 +11,7 @@ import com.example.month1.services.GradeCalculationService;
 import com.example.month1.services.ProfessorService;
 import com.example.month1.services.StudentService;
 import com.example.month1.services.TestResultService;
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
@@ -22,6 +23,7 @@ import java.util.Scanner;
 
 @Component
 @Order(2) // Runs after DataSeeder
+@RequiredArgsConstructor
 public class ConsoleRunner implements CommandLineRunner {
     private final StudentService studentService;
     private final CourseService courseService;
@@ -29,19 +31,7 @@ public class ConsoleRunner implements CommandLineRunner {
     private final TestResultService testResultService;
     private final GradeCalculationService gradeCalculationService;
     private final ProfessorService professorService;
-    private final Scanner scanner;
-
-    public ConsoleRunner(StudentService studentService, CourseService courseService, EnrollmentService enrollmentService,
-                         TestResultService testResultService, GradeCalculationService gradeCalculationService,
-                         ProfessorService professorService) {
-        this.studentService = studentService;
-        this.courseService = courseService;
-        this.enrollmentService = enrollmentService;
-        this.testResultService = testResultService;
-        this.gradeCalculationService = gradeCalculationService;
-        this.professorService = professorService;
-        this.scanner = new Scanner(System.in);
-    }
+    private final Scanner scanner = new Scanner(System.in);
 
     @Override
     public void run(String @NonNull ... args) throws Exception {

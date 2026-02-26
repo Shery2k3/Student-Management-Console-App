@@ -7,6 +7,7 @@ import com.example.month1.models.Course;
 import com.example.month1.models.Enrollment;
 import com.example.month1.models.Student;
 import com.example.month1.models.TestResult;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,17 +15,11 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class GradeCalculationService {
     private final TestResultRepository testResultRepository;
     private final EnrollmentRepository enrollmentRepository;
     private final StudentRepository studentRepository;
-
-    public GradeCalculationService(TestResultRepository testResultRepository, EnrollmentRepository enrollmentRepository,
-                                   StudentRepository studentRepository) {
-        this.testResultRepository = testResultRepository;
-        this.enrollmentRepository = enrollmentRepository;
-        this.studentRepository = studentRepository;
-    }
 
     /**
      * Calculate the average grade for a specific enrollment.

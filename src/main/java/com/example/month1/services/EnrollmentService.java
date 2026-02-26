@@ -6,6 +6,7 @@ import com.example.month1.repositories.StudentRepository;
 import com.example.month1.models.Course;
 import com.example.month1.models.Enrollment;
 import com.example.month1.models.Student;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,17 +14,11 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class EnrollmentService {
     private final EnrollmentRepository enrollmentRepository;
     private final StudentRepository studentRepository;
     private final CourseRepository courseRepository;
-
-    public EnrollmentService(EnrollmentRepository enrollmentRepository, StudentRepository studentRepository,
-                             CourseRepository courseRepository) {
-        this.enrollmentRepository = enrollmentRepository;
-        this.studentRepository = studentRepository;
-        this.courseRepository = courseRepository;
-    }
 
     @Transactional
     public Enrollment enrollStudentInCourse(Long studentId, Long courseId) {

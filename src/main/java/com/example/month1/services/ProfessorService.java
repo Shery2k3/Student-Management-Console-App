@@ -9,6 +9,7 @@ import com.example.month1.models.Professor;
 import com.example.month1.models.Student;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,19 +20,12 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class ProfessorService {
     private final ProfessorRepository repository;
     private final CourseRepository courseRepository;
     private final EnrollmentRepository enrollmentRepository;
     private final Validator validator;
-
-    public ProfessorService(ProfessorRepository repository, CourseRepository courseRepository,
-                            EnrollmentRepository enrollmentRepository, Validator validator) {
-        this.repository = repository;
-        this.courseRepository = courseRepository;
-        this.enrollmentRepository = enrollmentRepository;
-        this.validator = validator;
-    }
 
     @Transactional
     public Professor registerProfessor(String name, String email) {
