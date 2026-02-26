@@ -27,7 +27,8 @@ public class Enrollment {
 
     private String semester;
 
-    private Double attendancePercentage;
+    @OneToOne(mappedBy = "enrollment", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private Attendance attendance;
 
     @OneToMany(mappedBy = "enrollment", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TestResult> testResults = new ArrayList<>();
@@ -38,8 +39,31 @@ public class Enrollment {
         this.course = course;
     }
 
+    /**
+     * Convenience method — delegates to the Attendance entity.
+     * Keeps existing service/console code working without changes.
+     */
+    public Double getAttendancePercentage() {
+        return attendance != null ? attendance.getPercentage() : null;
+    }
+
+    /**
+     * Convenience setter — creates or updates the Attendance entity.
+     * Keeps existing service/console code working without changes.
+     */
+    public void setAttendancePercentage(Double percentage) {
+        if (percentage == null) {
+            this.attendance = null;
+        } else if (this.attendance == null) {
+            this.attendance = new Attendance(this, percentage);
+        } else {
+            this.attendance.setPercentage(percentage);
+        }
+    }
+
     @Override
     public String toString() {
+        Double attendancePercentage = getAttendancePercentage();
         return "Enrollment{id=" + id +
                 ", student=" + (student != null ? student.getName() + " (id=" + student.getId() + ")" : "N/A") +
                 ", course=" + (course != null ? course.getName() + " (id=" + course.getId() + ")" : "N/A") +
