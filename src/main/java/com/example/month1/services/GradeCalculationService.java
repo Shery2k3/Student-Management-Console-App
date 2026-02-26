@@ -1,6 +1,5 @@
 package com.example.month1.services;
 
-import com.example.month1.repositories.CourseRepository;
 import com.example.month1.repositories.EnrollmentRepository;
 import com.example.month1.repositories.StudentRepository;
 import com.example.month1.repositories.TestResultRepository;
@@ -9,6 +8,7 @@ import com.example.month1.models.Enrollment;
 import com.example.month1.models.Student;
 import com.example.month1.models.TestResult;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,14 +18,12 @@ public class GradeCalculationService {
     private final TestResultRepository testResultRepository;
     private final EnrollmentRepository enrollmentRepository;
     private final StudentRepository studentRepository;
-    private final CourseRepository courseRepository;
 
     public GradeCalculationService(TestResultRepository testResultRepository, EnrollmentRepository enrollmentRepository,
-                                   StudentRepository studentRepository, CourseRepository courseRepository) {
+                                   StudentRepository studentRepository) {
         this.testResultRepository = testResultRepository;
         this.enrollmentRepository = enrollmentRepository;
         this.studentRepository = studentRepository;
-        this.courseRepository = courseRepository;
     }
 
     /**
@@ -35,6 +33,22 @@ public class GradeCalculationService {
     public double calculateCourseGrade(Long enrollmentId) {
         List<TestResult> testResults = testResultRepository.findByEnrollmentId(enrollmentId);
 
+        if (testResults.isEmpty()) {
+            return -1.0;
+        }
+
+        double sum = 0.0;
+        for (TestResult test : testResults) {
+            sum += test.getPercentage();
+        }
+
+        return sum / testResults.size();
+    }
+
+    /**
+     * Calculate course grade directly from pre-fetched test results
+     */
+    public double calculateCourseGradeFromResults(List<TestResult> testResults) {
         if (testResults.isEmpty()) {
             return -1.0;
         }
@@ -91,13 +105,15 @@ public class GradeCalculationService {
      * Calculate cumulative GPA for a student across all enrollments.
      * Returns -1 if the student has no graded courses.
      */
+    @Transactional(readOnly = true)
     public double calculateCumulativeGPA(Long studentId) {
         Optional<Student> student = studentRepository.findById(studentId);
         if (student.isEmpty()) {
             return -1.0;
         }
 
-        List<Enrollment> enrollments = enrollmentRepository.findByStudentId(studentId);
+        // Single query fetches enrollments + courses + test results (avoids N+1)
+        List<Enrollment> enrollments = enrollmentRepository.findByStudentIdWithTestResults(studentId);
 
         if (enrollments.isEmpty()) {
             return -1.0;
@@ -107,18 +123,20 @@ public class GradeCalculationService {
         double totalCreditHours = 0.0;
 
         for (Enrollment enrollment : enrollments) {
-            double courseGrade = calculateCourseGrade(enrollment.getId());
+            // Course is fetched via JOIN in enrollment
+            Course course = enrollment.getCourse();
+            // Test results are fetched via LEFT JOIN too
+            List<TestResult> testResults = enrollment.getTestResults();
+
+            double courseGrade = calculateCourseGradeFromResults(testResults);
 
             if (courseGrade >= 0) {
-                Optional<Course> course = courseRepository.findById(enrollment.getCourseId());
-                if (course.isPresent()) {
-                    String letterGrade = getLetterGrade(courseGrade);
-                    double gradePoints = convertToGPA(letterGrade);
-                    int creditHours = course.get().getCreditHours();
+                String letterGrade = getLetterGrade(courseGrade);
+                double gradePoints = convertToGPA(letterGrade);
+                int creditHours = course.getCreditHours();
 
-                    totalGradePoints += (gradePoints * creditHours);
-                    totalCreditHours += creditHours;
-                }
+                totalGradePoints += (gradePoints * creditHours);
+                totalCreditHours += creditHours;
             }
         }
 

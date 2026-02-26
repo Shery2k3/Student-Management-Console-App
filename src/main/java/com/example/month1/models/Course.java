@@ -1,26 +1,38 @@
 package com.example.month1.models;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 public class Course {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @NotBlank(message = "Course name must not be blank")
     private String name;
+
+    @Min(value = 1, message = "Credit hours must be at least 1")
     private int creditHours;
-    private Long professorId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "professor_id")
+    private Professor professor;
+
+    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Enrollment> enrollments = new ArrayList<>();
 
     public Course() {}
 
-    public Course(Long id, String name, int creditHours, Long professorId) {
+    public Course(Long id, String name, int creditHours, Professor professor) {
         this.id = id;
         this.name = name;
         this.creditHours = creditHours;
-        this.professorId = professorId;
+        this.professor = professor;
     }
 
     public Course(Long id, String name, int creditHours) {
@@ -35,12 +47,12 @@ public class Course {
         this.id = id;
     }
 
-    public Long getProfessorId() {
-        return professorId;
+    public Professor getProfessor() {
+        return professor;
     }
 
-    public void setProfessorId(Long professorId) {
-        this.professorId = professorId;
+    public void setProfessor(Professor professor) {
+        this.professor = professor;
     }
 
     public String getName() {
@@ -59,7 +71,17 @@ public class Course {
         this.creditHours = creditHours;
     }
 
+    public List<Enrollment> getEnrollments() {
+        return enrollments;
+    }
+
+    public void setEnrollments(List<Enrollment> enrollments) {
+        this.enrollments = enrollments;
+    }
+
     @Override
     public String toString() {
-        return "Course{id=" + id + ", name='" + name + "', credits=" + creditHours + ", profId=" + (professorId != null ? professorId : "Unassigned") + '}';
-    }}
+        return "Course{id=" + id + ", name='" + name + "', credits=" + creditHours +
+                ", professor=" + (professor != null ? professor.getName() : "Unassigned") + '}';
+    }
+}

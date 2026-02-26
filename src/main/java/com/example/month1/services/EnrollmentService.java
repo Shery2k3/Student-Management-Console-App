@@ -3,12 +3,11 @@ package com.example.month1.services;
 import com.example.month1.repositories.CourseRepository;
 import com.example.month1.repositories.EnrollmentRepository;
 import com.example.month1.repositories.StudentRepository;
-import com.example.month1.repositories.TestResultRepository;
 import com.example.month1.models.Course;
 import com.example.month1.models.Enrollment;
 import com.example.month1.models.Student;
-import com.example.month1.models.TestResult;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,16 +17,15 @@ public class EnrollmentService {
     private final EnrollmentRepository enrollmentRepository;
     private final StudentRepository studentRepository;
     private final CourseRepository courseRepository;
-    private final TestResultRepository testResultRepository;
 
     public EnrollmentService(EnrollmentRepository enrollmentRepository, StudentRepository studentRepository,
-                             CourseRepository courseRepository, TestResultRepository testResultRepository) {
+                             CourseRepository courseRepository) {
         this.enrollmentRepository = enrollmentRepository;
         this.studentRepository = studentRepository;
         this.courseRepository = courseRepository;
-        this.testResultRepository = testResultRepository;
     }
 
+    @Transactional
     public Enrollment enrollStudentInCourse(Long studentId, Long courseId) {
         Optional<Student> student = studentRepository.findById(studentId);
         if (student.isEmpty()) return null;
@@ -36,11 +34,11 @@ public class EnrollmentService {
         if (course.isEmpty()) return null;
 
         boolean alreadyEnrolled = enrollmentRepository.findByStudentId(studentId).stream()
-                .anyMatch(e -> e.getCourseId().equals(courseId));
+                .anyMatch(e -> e.getCourse().getId().equals(courseId));
         if (alreadyEnrolled)
             throw new IllegalArgumentException("Student is already enrolled in this course.");
 
-        Enrollment newEnroll = new Enrollment(null, studentId, courseId);
+        Enrollment newEnroll = new Enrollment(null, student.get(), course.get());
         return enrollmentRepository.save(newEnroll);
     }
 
@@ -49,7 +47,7 @@ public class EnrollmentService {
     }
 
     public Optional<Enrollment> findEnrollmentById(Long id) {
-        return enrollmentRepository.findById(id);
+        return enrollmentRepository.findByIdWithDetails(id);
     }
 
     public List<Enrollment> getEnrollmentsByStudent(Long studentId) {
@@ -60,32 +58,27 @@ public class EnrollmentService {
         return enrollmentRepository.findByCourseId(courseId);
     }
 
+    @Transactional
     public boolean unenrollStudentFromCourse(Long studentId, Long courseId) {
-        List<Enrollment> enrollments = enrollmentRepository.findAll();
+        List<Enrollment> enrollments = enrollmentRepository.findByStudentId(studentId);
         Optional<Enrollment> enrollment = enrollments.stream()
-                .filter(e -> e.getStudentId().equals(studentId) && e.getCourseId().equals(courseId))
+                .filter(e -> e.getCourse().getId().equals(courseId))
                 .findFirst();
 
         if (enrollment.isEmpty()) return false;
 
-        // Cascade: remove test results for this enrollment
-        List<TestResult> results = testResultRepository.findByEnrollmentId(enrollment.get().getId());
-        results.forEach(r -> testResultRepository.deleteById(r.getId()));
-
-        enrollmentRepository.deleteById(enrollment.get().getId());
+        // JPA cascade delete
+        enrollmentRepository.delete(enrollment.get());
         return true;
     }
 
+    @Transactional
     public boolean deleteEnrollment(Long id) {
         Optional<Enrollment> enrollment = enrollmentRepository.findById(id);
         if (enrollment.isEmpty()) return false;
 
-        // Cascade: remove test results for this enrollment
-        List<TestResult> results = testResultRepository.findByEnrollmentId(id);
-        results.forEach(r -> testResultRepository.deleteById(r.getId()));
-
-        enrollmentRepository.deleteById(id);
+        // JPA cascade delete here
+        enrollmentRepository.delete(enrollment.get());
         return true;
     }
-
 }

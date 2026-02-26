@@ -1,26 +1,35 @@
 package com.example.month1.models;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 public class Enrollment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private Long studentId;
-    private Long courseId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "student_id", nullable = false)
+    private Student student;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "course_id", nullable = false)
+    private Course course;
+
     private String semester;
+
+    @OneToMany(mappedBy = "enrollment", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<TestResult> testResults = new ArrayList<>();
 
     public Enrollment() {}
 
-    public Enrollment(Long id, Long studentId, Long courseId) {
+    public Enrollment(Long id, Student student, Course course) {
         this.id = id;
-        this.studentId = studentId;
-        this.courseId = courseId;
-//       this.semester = semester;
+        this.student = student;
+        this.course = course;
     }
 
     public Long getId() {
@@ -31,20 +40,20 @@ public class Enrollment {
         this.id = id;
     }
 
-    public Long getStudentId() {
-        return studentId;
+    public Student getStudent() {
+        return student;
     }
 
-    public void setStudentId(Long studentId) {
-        this.studentId = studentId;
+    public void setStudent(Student student) {
+        this.student = student;
     }
 
-    public Long getCourseId() {
-        return courseId;
+    public Course getCourse() {
+        return course;
     }
 
-    public void setCourseId(Long courseId) {
-        this.courseId = courseId;
+    public void setCourse(Course course) {
+        this.course = course;
     }
 
     public String getSemester() {
@@ -55,12 +64,19 @@ public class Enrollment {
         this.semester = semester;
     }
 
+    public List<TestResult> getTestResults() {
+        return testResults;
+    }
+
+    public void setTestResults(List<TestResult> testResults) {
+        this.testResults = testResults;
+    }
+
     @Override
     public String toString() {
         return "Enrollment{id=" + id +
-                ", studentId=" + studentId +
-                ", courseId=" + courseId +
+                ", student=" + (student != null ? student.getName() + " (id=" + student.getId() + ")" : "N/A") +
+                ", course=" + (course != null ? course.getName() + " (id=" + course.getId() + ")" : "N/A") +
                 ", semester='" + (semester != null ? semester : "N/A") + "'}";
     }
-
 }

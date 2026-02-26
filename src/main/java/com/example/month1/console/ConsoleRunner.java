@@ -513,10 +513,10 @@ public class ConsoleRunner implements CommandLineRunner {
         }
         Enrollment enrollment = enrollmentOpt.get();
 
-        Optional<Course> courseOpt = courseService.findCourseById(enrollment.getCourseId());
-        Optional<Student> studentOpt = studentService.findStudentById(enrollment.getStudentId());
+        Course course = enrollment.getCourse();
+        Student student = enrollment.getStudent();
 
-        if (courseOpt.isEmpty() || studentOpt.isEmpty()) {
+        if (course == null || student == null) {
             System.out.println("Invalid enrollment data.");
             return;
         }
@@ -524,8 +524,8 @@ public class ConsoleRunner implements CommandLineRunner {
         double courseGrade = gradeCalculationService.calculateCourseGrade(enrollmentId);
 
         System.out.println("\n=== Course Grade ===");
-        System.out.println("Student: " + studentOpt.get().getName());
-        System.out.println("Course: " + courseOpt.get().getName() + " (" + courseOpt.get().getCreditHours() + " credits)");
+        System.out.println("Student: " + student.getName());
+        System.out.println("Course: " + course.getName() + " (" + course.getCreditHours() + " credits)");
 
         if (courseGrade >= 0) {
             String letterGrade = gradeCalculationService.getLetterGrade(courseGrade);
@@ -557,11 +557,11 @@ public class ConsoleRunner implements CommandLineRunner {
         boolean hasGrades = false;
 
         for (Enrollment enrollment : enrollments) {
-            Optional<Course> courseOpt = courseService.findCourseById(enrollment.getCourseId());
-            if (courseOpt.isPresent()) {
+            Course course = enrollment.getCourse();
+            if (course != null) {
                 double courseGrade = gradeCalculationService.calculateCourseGrade(enrollment.getId());
-                String courseName = courseOpt.get().getName();
-                int credits = courseOpt.get().getCreditHours();
+                String courseName = course.getName();
+                int credits = course.getCreditHours();
 
                 if (courseGrade >= 0) {
                     String letterGrade = gradeCalculationService.getLetterGrade(courseGrade);
