@@ -32,6 +32,7 @@ public class GradeCalculationService {
             return -1.0;
         }
 
+        // Just simply gets the average
         double sum = 0.0;
         for (TestResult test : testResults) {
             sum += test.getPercentage();
@@ -48,6 +49,7 @@ public class GradeCalculationService {
             return -1.0;
         }
 
+        // Finds average
         double sum = 0.0;
         for (TestResult test : testResults) {
             sum += test.getPercentage();
@@ -59,6 +61,7 @@ public class GradeCalculationService {
     /**
      * Convert percentage to letter grade.
      */
+    //
     public String getLetterGrade(double percentage) {
         if (percentage < 0) return "N/A";
         if (percentage >= 93) return "A";
@@ -107,7 +110,7 @@ public class GradeCalculationService {
             return -1.0;
         }
 
-        // Single query fetches enrollments + courses + test results (avoids N+1)
+        // Fetches all enrollments, courses and test results of a given student
         List<Enrollment> enrollments = enrollmentRepository.findByStudentIdWithTestResults(studentId);
 
         if (enrollments.isEmpty()) {

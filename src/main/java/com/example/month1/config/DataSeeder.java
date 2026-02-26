@@ -37,27 +37,27 @@ public class DataSeeder {
             System.out.println("\n=== Seeding Initial Data ===");
             
             // Seed Students
-            Student student1 = studentRepository.save(new Student(null, "Alice Johnson", "alice.johnson@university.edu"));
-            Student student2 = studentRepository.save(new Student(null, "Bob Smith", "bob.smith@university.edu"));
-            Student student3 = studentRepository.save(new Student(null, "Charlie Davis", "charlie.davis@university.edu"));
-            Student student4 = studentRepository.save(new Student(null, "Diana Martinez", "diana.martinez@university.edu"));
-            Student student5 = studentRepository.save(new Student(null, "Ethan Brown", "ethan.brown@university.edu"));
+            Student student1 = studentRepository.save(new Student(null, "Shahryar Khan", "shahryar.khan@karachiuniversity.edu"));
+            Student student2 = studentRepository.save(new Student(null, "Arsal Naeem", "arsal.naeem@karachiuniversity.edu"));
+            Student student3 = studentRepository.save(new Student(null, "Abdul Wasay", "abdul.wasay@karachiuniversity.edu"));
+            Student student4 = studentRepository.save(new Student(null, "Hasnain Zaidi", "hasnain.zaidi@karachiuniversity.edu"));
+            Student student5 = studentRepository.save(new Student(null, "Arham Javed", "arham.javed@karachiuniversity.edu"));
 
             System.out.println("Created 5 students");
             
             // Seed Professors
-            Professor prof1 = professorRepository.save(new Professor(null, "Dr. Sarah Williams", "s.williams@university.edu"));
-            Professor prof2 = professorRepository.save(new Professor(null, "Dr. James Chen", "j.chen@university.edu"));
-            Professor prof3 = professorRepository.save(new Professor(null, "Dr. Maria Garcia", "m.garcia@university.edu"));
+            Professor prof1 = professorRepository.save(new Professor(null, "Badar Sami", "badar.sami@karachiuniversity.edu"));
+            Professor prof2 = professorRepository.save(new Professor(null, "Hussain Saleem", "hussain.saleem@karachiuniversity.edu"));
+            Professor prof3 = professorRepository.save(new Professor(null, "Mukesh Kumar Rathi", "m.kumar@karachiuniversity.edu"));
 
             System.out.println("Created 3 professors");
             
             // Seed Courses (with professor entity references)
-            Course course1 = courseRepository.save(new Course(null, "Introduction to Programming", 3, prof1));
+            Course course1 = courseRepository.save(new Course(null, "Introduction to Computer Science", 3, prof1));
             Course course2 = courseRepository.save(new Course(null, "Data Structures & Algorithms", 4, prof1));
-            Course course3 = courseRepository.save(new Course(null, "Database Management Systems", 3, prof2));
-            Course course4 = courseRepository.save(new Course(null, "Web Development", 3, prof3));
-            Course course5 = courseRepository.save(new Course(null, "Software Engineering", 4, prof2));
+            Course course3 = courseRepository.save(new Course(null, "Computer Logic Design", 3, prof2));
+            Course course4 = courseRepository.save(new Course(null, "Object Oriented Concepts", 3, prof3));
+            Course course5 = courseRepository.save(new Course(null, "Operating System", 4, prof3));
 
             System.out.println("Created 5 courses");
             

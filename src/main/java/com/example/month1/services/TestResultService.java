@@ -56,6 +56,7 @@ public class TestResultService {
         return true;
     }
 
+    // Runs the constraints validator set in TestResult model
     private void validate(TestResult testResult) {
         Set<ConstraintViolation<TestResult>> violations = validator.validate(testResult);
         if (!violations.isEmpty()) {

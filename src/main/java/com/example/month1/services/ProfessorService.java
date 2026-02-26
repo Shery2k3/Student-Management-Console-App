@@ -138,6 +138,7 @@ public class ProfessorService {
         return courseRepository.save(course);
     }
 
+    // Runs the constraints validator set in model
     private void validate(Professor professor) {
         Set<ConstraintViolation<Professor>> violations = validator.validate(professor);
         if (!violations.isEmpty()) {

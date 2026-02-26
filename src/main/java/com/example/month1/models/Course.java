@@ -10,6 +10,7 @@ import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 
+// Using lombok here
 @Entity
 @Getter
 @Setter
@@ -25,6 +26,7 @@ public class Course {
     @Min(value = 1, message = "Credit hours must be at least 1")
     private int creditHours;
 
+    // Lazy load, saves mem
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "professor_id")
     private Professor professor;
