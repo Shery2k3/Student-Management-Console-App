@@ -1,9 +1,9 @@
 package com.example.month1.services;
 
-import com.example.month1.interfaces.CourseRepository;
-import com.example.month1.interfaces.EnrollmentRepository;
-import com.example.month1.interfaces.ProfessorRepository;
-import com.example.month1.interfaces.StudentRepository;
+import com.example.month1.repositories.CourseRepository;
+import com.example.month1.repositories.EnrollmentRepository;
+import com.example.month1.repositories.ProfessorRepository;
+import com.example.month1.repositories.StudentRepository;
 import com.example.month1.models.Course;
 import com.example.month1.models.Enrollment;
 import com.example.month1.models.Professor;
@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 public class ProfessorService {
@@ -36,12 +35,11 @@ public class ProfessorService {
         if (!email.contains("@")) throw new IllegalArgumentException("Email is not valid.");
 
         Professor newProf = new Professor(null, name, email);
-        repository.save(newProf);
-        return newProf;
+        return repository.save(newProf);
     }
 
     public List<Professor> getAllProfessors() {
-        return repository.getAll();
+        return repository.findAll();
     }
 
     public Optional<Professor> findProfessorById(Long id) {
@@ -54,7 +52,10 @@ public class ProfessorService {
         Optional<Professor> existing = repository.findById(id);
         if (existing.isEmpty()) return null;
 
-        return repository.update(id, name, email);
+        Professor professor = existing.get();
+        professor.setName(name);
+        professor.setEmail(email);
+        return repository.save(professor);
     }
 
     public boolean deleteProfessor(Long id) {
@@ -64,10 +65,11 @@ public class ProfessorService {
         // Cascade: unassign this professor from all their courses
         List<Course> assignedCourses = getCoursesByProfessor(id);
         for (Course course : assignedCourses) {
-            courseRepository.update(course.getId(), course.getName(), course.getCreditHours(), null);
+            course.setProfessorId(null);
+            courseRepository.save(course);
         }
 
-        repository.delete(id);
+        repository.deleteById(id);
         return true;
     }
 
@@ -77,9 +79,7 @@ public class ProfessorService {
      * Get all courses taught by a specific professor.
      */
     public List<Course> getCoursesByProfessor(Long professorId) {
-        return courseRepository.getAll().stream()
-                .filter(c -> professorId.equals(c.getProfessorId()))
-                .collect(Collectors.toList());
+        return courseRepository.findByProfessorId(professorId);
     }
 
     /**
@@ -89,7 +89,7 @@ public class ProfessorService {
         List<Course> courses = getCoursesByProfessor(professorId);
         List<Long> courseIds = courses.stream().map(Course::getId).toList();
 
-        List<Enrollment> enrollments = enrollmentRepository.getAll().stream()
+        List<Enrollment> enrollments = enrollmentRepository.findAll().stream()
                 .filter(e -> courseIds.contains(e.getCourseId()))
                 .toList();
 
@@ -126,7 +126,8 @@ public class ProfessorService {
         if (profOpt.isEmpty()) return null;
 
         Course course = courseOpt.get();
-        return courseRepository.update(courseId, course.getName(), course.getCreditHours(), professorId);
+        course.setProfessorId(professorId);
+        return courseRepository.save(course);
     }
 
     /**
@@ -137,7 +138,8 @@ public class ProfessorService {
         if (courseOpt.isEmpty()) return null;
 
         Course course = courseOpt.get();
-        return courseRepository.update(courseId, course.getName(), course.getCreditHours(), null);
+        course.setProfessorId(null);
+        return courseRepository.save(course);
     }
 
 }

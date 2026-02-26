@@ -1,9 +1,9 @@
 package com.example.month1.services;
 
-import com.example.month1.interfaces.CourseRepository;
-import com.example.month1.interfaces.EnrollmentRepository;
-import com.example.month1.interfaces.StudentRepository;
-import com.example.month1.interfaces.TestResultRepository;
+import com.example.month1.repositories.CourseRepository;
+import com.example.month1.repositories.EnrollmentRepository;
+import com.example.month1.repositories.StudentRepository;
+import com.example.month1.repositories.TestResultRepository;
 import com.example.month1.models.Course;
 import com.example.month1.models.Enrollment;
 import com.example.month1.models.Student;

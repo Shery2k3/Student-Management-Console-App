@@ -1,9 +1,9 @@
 package com.example.month1.services;
 
-import com.example.month1.interfaces.CourseRepository;
-import com.example.month1.interfaces.EnrollmentRepository;
-import com.example.month1.interfaces.ProfessorRepository;
-import com.example.month1.interfaces.TestResultRepository;
+import com.example.month1.repositories.CourseRepository;
+import com.example.month1.repositories.EnrollmentRepository;
+import com.example.month1.repositories.ProfessorRepository;
+import com.example.month1.repositories.TestResultRepository;
 import com.example.month1.models.Course;
 import com.example.month1.models.Enrollment;
 import com.example.month1.models.TestResult;
@@ -33,12 +33,11 @@ public class CourseService {
             throw new IllegalArgumentException("Professor with id " + professorId + " does not exist.");
 
         Course course = new Course(null, name, creditHours, professorId);
-        repository.save(course);
-        return course;
+        return repository.save(course);
     }
 
     public List<Course> getAllCourses() {
-        return repository.getAll();
+        return repository.findAll();
     }
 
     public Optional<Course> findCourseById(Long id) {
@@ -53,7 +52,11 @@ public class CourseService {
         if (professorId != null && professorRepository.findById(professorId).isEmpty())
             throw new IllegalArgumentException("Professor with id " + professorId + " does not exist.");
 
-        return repository.update(id, name, creditHours, professorId);
+        Course course = existing.get();
+        course.setName(name);
+        course.setCreditHours(creditHours);
+        course.setProfessorId(professorId);
+        return repository.save(course);
     }
 
     public boolean deleteCourse(Long id) {
@@ -64,11 +67,11 @@ public class CourseService {
         List<Enrollment> enrollments = enrollmentRepository.findByCourseId(id);
         for (Enrollment enrollment : enrollments) {
             List<TestResult> results = testResultRepository.findByEnrollmentId(enrollment.getId());
-            results.forEach(r -> testResultRepository.delete(r.getId()));
-            enrollmentRepository.delete(enrollment.getId());
+            results.forEach(r -> testResultRepository.deleteById(r.getId()));
+            enrollmentRepository.deleteById(enrollment.getId());
         }
 
-        repository.delete(id);
+        repository.deleteById(id);
         return true;
     }
 

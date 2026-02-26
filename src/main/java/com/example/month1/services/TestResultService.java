@@ -1,7 +1,7 @@
 package com.example.month1.services;
 
-import com.example.month1.interfaces.EnrollmentRepository;
-import com.example.month1.interfaces.TestResultRepository;
+import com.example.month1.repositories.EnrollmentRepository;
+import com.example.month1.repositories.TestResultRepository;
 import com.example.month1.models.Enrollment;
 import com.example.month1.models.TestResult;
 import org.springframework.stereotype.Service;
@@ -30,12 +30,11 @@ public class TestResultService {
             throw new IllegalArgumentException("Score earned cannot exceed max score.");
 
         TestResult testResult = new TestResult(null, enrollmentId, testName, scoreEarned, scoreMax);
-        testResultRepository.save(testResult);
-        return testResult;
+        return testResultRepository.save(testResult);
     }
 
     public List<TestResult> getAllTestResults() {
-        return testResultRepository.getAll();
+        return testResultRepository.findAll();
     }
 
     public List<TestResult> getTestResultsByEnrollment(Long enrollmentId) {
@@ -50,7 +49,7 @@ public class TestResultService {
         Optional<TestResult> testResult = testResultRepository.findById(id);
         if (testResult.isEmpty()) return false;
 
-        testResultRepository.delete(id);
+        testResultRepository.deleteById(id);
         return true;
     }
 }

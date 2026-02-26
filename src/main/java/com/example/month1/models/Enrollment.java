@@ -1,10 +1,20 @@
 package com.example.month1.models;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+@Entity
 public class Enrollment {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private Long studentId;
     private Long courseId;
     private String semester;
+
+    public Enrollment() {}
 
     public Enrollment(Long id, Long studentId, Long courseId) {
         this.id = id;

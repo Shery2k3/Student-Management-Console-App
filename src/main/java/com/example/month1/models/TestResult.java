@@ -1,11 +1,21 @@
 package com.example.month1.models;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+@Entity
 public class TestResult {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private Long enrollmentId;
     private String testName;
     private double scoreEarned;
     private double scoreMax;
+
+    public TestResult() {}
 
     public TestResult(Long id, Long enrollmentId, String testName, double scoreEarned, double scoreMax) {
         this.id = id;

@@ -1,8 +1,8 @@
 package com.example.month1.services;
 
-import com.example.month1.interfaces.EnrollmentRepository;
-import com.example.month1.interfaces.StudentRepository;
-import com.example.month1.interfaces.TestResultRepository;
+import com.example.month1.repositories.EnrollmentRepository;
+import com.example.month1.repositories.StudentRepository;
+import com.example.month1.repositories.TestResultRepository;
 import com.example.month1.models.Enrollment;
 import com.example.month1.models.Student;
 import com.example.month1.models.TestResult;
@@ -28,12 +28,11 @@ public class StudentService {
         if (!email.contains("@")) throw new IllegalArgumentException("Invalid email format.");
 
         Student newStudent = new Student(null, name, email);
-        repository.save(newStudent);
-        return newStudent;
+        return repository.save(newStudent);
     }
 
     public List<Student> getAllStudents() {
-        return repository.getAll();
+        return repository.findAll();
     }
 
     public Optional<Student> findStudentById(Long id) {
@@ -46,7 +45,10 @@ public class StudentService {
         Optional<Student> existing = repository.findById(id);
         if (existing.isEmpty()) return null;
 
-        return repository.update(id, name, email);
+        Student student = existing.get();
+        student.setName(name);
+        student.setEmail(email);
+        return repository.save(student);
     }
 
     public boolean deleteStudent(Long id) {
@@ -57,11 +59,11 @@ public class StudentService {
         List<Enrollment> enrollments = enrollmentRepository.findByStudentId(id);
         for (Enrollment enrollment : enrollments) {
             List<TestResult> results = testResultRepository.findByEnrollmentId(enrollment.getId());
-            results.forEach(r -> testResultRepository.delete(r.getId()));
-            enrollmentRepository.delete(enrollment.getId());
+            results.forEach(r -> testResultRepository.deleteById(r.getId()));
+            enrollmentRepository.deleteById(enrollment.getId());
         }
 
-        repository.delete(id);
+        repository.deleteById(id);
         return true;
     }
 }

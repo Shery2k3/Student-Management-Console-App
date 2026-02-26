@@ -1,9 +1,9 @@
 package com.example.month1.services;
 
-import com.example.month1.interfaces.CourseRepository;
-import com.example.month1.interfaces.EnrollmentRepository;
-import com.example.month1.interfaces.StudentRepository;
-import com.example.month1.interfaces.TestResultRepository;
+import com.example.month1.repositories.CourseRepository;
+import com.example.month1.repositories.EnrollmentRepository;
+import com.example.month1.repositories.StudentRepository;
+import com.example.month1.repositories.TestResultRepository;
 import com.example.month1.models.Course;
 import com.example.month1.models.Enrollment;
 import com.example.month1.models.Student;
@@ -41,12 +41,11 @@ public class EnrollmentService {
             throw new IllegalArgumentException("Student is already enrolled in this course.");
 
         Enrollment newEnroll = new Enrollment(null, studentId, courseId);
-        enrollmentRepository.save(newEnroll);
-        return newEnroll;
+        return enrollmentRepository.save(newEnroll);
     }
 
     public List<Enrollment> getAllEnrollments() {
-        return enrollmentRepository.getAll();
+        return enrollmentRepository.findAll();
     }
 
     public Optional<Enrollment> findEnrollmentById(Long id) {
@@ -62,7 +61,7 @@ public class EnrollmentService {
     }
 
     public boolean unenrollStudentFromCourse(Long studentId, Long courseId) {
-        List<Enrollment> enrollments = enrollmentRepository.getAll();
+        List<Enrollment> enrollments = enrollmentRepository.findAll();
         Optional<Enrollment> enrollment = enrollments.stream()
                 .filter(e -> e.getStudentId().equals(studentId) && e.getCourseId().equals(courseId))
                 .findFirst();
@@ -71,9 +70,9 @@ public class EnrollmentService {
 
         // Cascade: remove test results for this enrollment
         List<TestResult> results = testResultRepository.findByEnrollmentId(enrollment.get().getId());
-        results.forEach(r -> testResultRepository.delete(r.getId()));
+        results.forEach(r -> testResultRepository.deleteById(r.getId()));
 
-        enrollmentRepository.delete(enrollment.get().getId());
+        enrollmentRepository.deleteById(enrollment.get().getId());
         return true;
     }
 
@@ -83,9 +82,9 @@ public class EnrollmentService {
 
         // Cascade: remove test results for this enrollment
         List<TestResult> results = testResultRepository.findByEnrollmentId(id);
-        results.forEach(r -> testResultRepository.delete(r.getId()));
+        results.forEach(r -> testResultRepository.deleteById(r.getId()));
 
-        enrollmentRepository.delete(id);
+        enrollmentRepository.deleteById(id);
         return true;
     }
 
