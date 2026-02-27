@@ -1,6 +1,6 @@
 # Student Management System
 
-A console-based university management app built with Spring Boot. It handles students, professors, courses, enrollments, test results, grades (with GPA calculation), and attendance tracking, all from an interactive terminal menu with colored output.
+A console-based university management app built with Spring Boot. It handles students, professors, courses, enrollments, test results, grades (with GPA calculation), and attendance tracking, all from an interactive terminal menu.
 
 ![Java 21](https://img.shields.io/badge/Java-21-orange) ![Spring Boot 4.0.2](https://img.shields.io/badge/Spring%20Boot-4.0.2-green) ![H2 Database](https://img.shields.io/badge/Database-H2-blue)
 
@@ -23,6 +23,8 @@ Think of it as a simplified version of what a university registrar's office migh
 ## Entity Relationship Overview
 
 The data model looks like this:
+
+![ERD image](https://i.postimg.cc/sXqV3Sfy/ERD.jpg)
 
 ```
 Professor ──┐
@@ -90,7 +92,6 @@ GPA = Σ (grade points × credit hours) / Σ credit hours
 | **Spring Data JPA** | ORM layer, repositories, entity mapping, queries                                                               |
 | **H2 Database** | Embedded file-based database. No setup needed, data persists in `./data/month1db`                              |
 | **Lombok** | Less boilerplate. Generates getters, setters, constructors, etc.                                               |
-| **Jansi 2.4.0** | ANSI color support in the terminal, makes the console output colorful. (Might not work in IntelliJ's terminal) |
 | **Jakarta Validation** | Input validation on entities (email format, non-blank fields, etc.)                                            |
 | **Java 21** | Language version                                                                                               |
 | **Maven** | Build tool                                                                                                     |
@@ -106,7 +107,7 @@ src/main/java/com/example/month1/
 │   └── DataSeeder.java                # Seeds sample data on first run
 ├── console/
 │   ├── ConsoleRunner.java             # Main interactive loop & menu handling
-│   └── ConsoleUI.java                 # All the pretty-printing (tables, cards, colors)
+│   └── ConsoleUI.java                 # All the pretty-printing (tables, cards, menus)
 ├── models/
 │   ├── Student.java
 │   ├── Professor.java
@@ -185,7 +186,7 @@ On subsequent runs, the database already has data, so seeding is skipped. Data p
 
 ### The main menu
 
-You'll see a colored banner saying **STUDENT MANAGEMENT SYSTEM**, followed by a dashboard with stat boxes showing counts of everything in the system. Then the main menu:
+You'll see a banner saying **STUDENT MANAGEMENT SYSTEM**, followed by a dashboard with stat boxes showing counts of everything in the system. Then the main menu:
 
 ```
   [1] Student Management
@@ -249,9 +250,7 @@ java -jar target/first-spring-boot-0.0.1-SNAPSHOT.jar
 
 ## Notes and Quirks
 
-- The console UI uses **box-drawing characters** (┌─┐│└─┘) and **ANSI colors**. If your terminal doesn't support ANSI escape codes, the output will look messy. Windows Terminal, iTerm2, and most modern Linux terminals work fine. Old-school `cmd.exe` might not.
-
-- **Jansi** is included specifically to make ANSI colors work properly on Windows.
+- The console UI uses **plain ASCII** box-drawing characters (`+`, `-`, `|`) for tables and menus, ensuring compatibility with any terminal including Windows PowerShell, cmd.exe, and IDE terminals.
 
 - The `DataSeeder` runs with `@Order(1)` and the `ConsoleRunner` runs with `@Order(2)`, so data is always seeded before the menu appears.
 

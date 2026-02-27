@@ -460,7 +460,7 @@ public class ConsoleRunner implements CommandLineRunner {
             String letterGrade = gradeCalculationService.getLetterGrade(courseGrade);
             gradeStr = String.format("%.1f%% (%s)", courseGrade, letterGrade);
         } else {
-            gradeStr = DIM + "No test results yet" + RESET;
+            gradeStr = "No test results yet";
         }
 
         printDetailCard("Course Grade", new String[][]{
@@ -503,8 +503,8 @@ public class ConsoleRunner implements CommandLineRunner {
                 if (lowAttendance) letterGrade = "F";
                 double gpaPoints = gradeCalculationService.convertToGPA(letterGrade);
                 String attendanceStr = enrollment.getAttendancePercentage() != null
-                        ? String.format("%.0f%%", enrollment.getAttendancePercentage()) : DIM + "N/A" + RESET;
-                String status = lowAttendance ? RED + "FAILED (Low Att.)" + RESET : GREEN + "OK" + RESET;
+                        ? String.format("%.0f%%", enrollment.getAttendancePercentage()) : "N/A";
+                String status = lowAttendance ? "FAILED (Low Att.)" : "OK";
 
                 rows.add(new String[]{courseName, credits,
                         String.format("%.1f%%", courseGrade), letterGrade,
@@ -512,9 +512,9 @@ public class ConsoleRunner implements CommandLineRunner {
                 hasGrades = true;
             } else {
                 rows.add(new String[]{courseName, credits,
-                        DIM + "—" + RESET, DIM + "—" + RESET,
-                        DIM + "—" + RESET, DIM + "N/A" + RESET,
-                        YELLOW + "Pending" + RESET});
+                        "-", "-",
+                        "-", "N/A",
+                        "Pending"});
             }
         }
 
@@ -523,10 +523,10 @@ public class ConsoleRunner implements CommandLineRunner {
         if (hasGrades) {
             double cumulativeGPA = gradeCalculationService.calculateCumulativeGPA(studentId);
             println();
-            println(BOLD + CYAN + "    ★ Cumulative GPA: " + WHITE + String.format("%.2f", cumulativeGPA) + RESET);
+            println("    * Cumulative GPA: " + String.format("%.2f", cumulativeGPA));
         } else {
             println();
-            println(DIM + "    Cumulative GPA: N/A (no completed courses with grades)" + RESET);
+            println("    Cumulative GPA: N/A (no completed courses with grades)");
         }
         println();
     }
@@ -631,7 +631,7 @@ public class ConsoleRunner implements CommandLineRunner {
                     List<Course> workloadCourses = professorService.getCoursesByProfessor(profWorkloadId);
                     printSubHeader("Workload — " + profForWorkload.get().getName());
                     printCoursesTable(workloadCourses);
-                    println(BOLD + CYAN + "    Total Credit Hours: " + WHITE + workload + RESET);
+                    println("    Total Credit Hours: " + workload);
                     println();
                     break;
                 case "9":
@@ -745,14 +745,14 @@ public class ConsoleRunner implements CommandLineRunner {
         for (Enrollment e : enrollments) {
             String courseName = e.getCourse() != null ? e.getCourse().getName() : "Unknown";
             String attendance = e.getAttendancePercentage() != null
-                    ? String.format("%.1f%%", e.getAttendancePercentage()) : DIM + "Not recorded" + RESET;
+                    ? String.format("%.1f%%", e.getAttendancePercentage()) : "Not recorded";
             String status;
             if (e.getAttendancePercentage() == null) {
-                status = DIM + "—" + RESET;
+                status = "-";
             } else if (e.getAttendancePercentage() < 75.0) {
-                status = RED + "⚠ BELOW MINIMUM" + RESET;
+                status = "BELOW MINIMUM";
             } else {
-                status = GREEN + "OK" + RESET;
+                status = "OK";
             }
             rows.add(new String[]{courseName, attendance, status});
         }
@@ -781,14 +781,14 @@ public class ConsoleRunner implements CommandLineRunner {
         for (Enrollment e : enrollments) {
             String studentName = e.getStudent() != null ? e.getStudent().getName() : "Unknown";
             String attendance = e.getAttendancePercentage() != null
-                    ? String.format("%.1f%%", e.getAttendancePercentage()) : DIM + "Not recorded" + RESET;
+                    ? String.format("%.1f%%", e.getAttendancePercentage()) : "Not recorded";
             String status;
             if (e.getAttendancePercentage() == null) {
-                status = DIM + "—" + RESET;
+                status = "-";
             } else if (e.getAttendancePercentage() < 75.0) {
-                status = RED + "⚠ BELOW MINIMUM" + RESET;
+                status = "BELOW MINIMUM";
             } else {
-                status = GREEN + "OK" + RESET;
+                status = "OK";
             }
             rows.add(new String[]{studentName, attendance, status});
         }
@@ -820,7 +820,7 @@ public class ConsoleRunner implements CommandLineRunner {
                     String.valueOf(c.getId()),
                     c.getName(),
                     String.valueOf(c.getCreditHours()),
-                    c.getProfessor() != null ? c.getProfessor().getName() : DIM + "Unassigned" + RESET
+                    c.getProfessor() != null ? c.getProfessor().getName() : "Unassigned"
             });
         }
         printTable(headers, rows);
@@ -845,9 +845,9 @@ public class ConsoleRunner implements CommandLineRunner {
         for (Enrollment e : enrollments) {
             String studentName = e.getStudent() != null ? e.getStudent().getName() : "N/A";
             String courseName  = e.getCourse()  != null ? e.getCourse().getName()  : "N/A";
-            String semester    = e.getSemester() != null ? e.getSemester() : DIM + "N/A" + RESET;
+            String semester    = e.getSemester() != null ? e.getSemester() : "N/A";
             String attendance  = e.getAttendancePercentage() != null
-                    ? String.format("%.0f%%", e.getAttendancePercentage()) : DIM + "N/A" + RESET;
+                    ? String.format("%.0f%%", e.getAttendancePercentage()) : "N/A";
             rows.add(new String[]{
                     String.valueOf(e.getId()),
                     studentName, courseName, semester, attendance

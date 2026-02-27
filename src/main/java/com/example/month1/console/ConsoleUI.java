@@ -1,36 +1,27 @@
 package com.example.month1.console;
 
-import org.fusesource.jansi.Ansi;
-import org.fusesource.jansi.AnsiConsole;
-
 import java.util.List;
-
-import static org.fusesource.jansi.Ansi.ansi;
 
 
 public class ConsoleUI {
 
-    // ── Color shortcuts ──────────────────────────────────────────
-    public static final String RESET   = ansi().reset().toString();
-    public static final String BOLD    = ansi().bold().toString();
-    public static final String DIM     = ansi().a(Ansi.Attribute.INTENSITY_FAINT).toString();
+    // All color/style constants are now empty strings (no ANSI)
+    public static final String RESET   = "";
+    public static final String BOLD    = "";
+    public static final String DIM     = "";
 
-    public static final String CYAN    = ansi().fgBrightCyan().toString();
-    public static final String GREEN   = ansi().fgBrightGreen().toString();
-    public static final String YELLOW  = ansi().fgBrightYellow().toString();
-    public static final String RED     = ansi().fgBrightRed().toString();
-    public static final String MAGENTA = ansi().fgBrightMagenta().toString();
-    public static final String BLUE    = ansi().fgBrightBlue().toString();
-    public static final String WHITE   = ansi().fgBrightDefault().toString();
+    public static final String CYAN    = "";
+    public static final String GREEN   = "";
+    public static final String YELLOW  = "";
+    public static final String RED     = "";
+    public static final String MAGENTA = "";
+    public static final String BLUE    = "";
+    public static final String WHITE   = "";
 
-    // Box-drawing characters (single line)
-    private static final String TL = "┌", TR = "┐", BL = "└", BR = "┘";
-    private static final String H = "─", V = "│";
-    private static final String LT = "├", RT = "┤", TT = "┬", BT = "┴", CROSS = "┼";
-
-    static {
-        AnsiConsole.systemInstall();
-    }
+    // Box-drawing characters — plain ASCII
+    private static final String TL = "+", TR = "+", BL = "+", BR = "+";
+    private static final String H = "-", V = "|";
+    private static final String LT = "+", RT = "+", TT = "+", BT = "+", CROSS = "+";
 
     // ── Printing helpers ─────────────────────────────────────────
 
@@ -49,23 +40,23 @@ public class ConsoleUI {
     // ── Styled messages ──────────────────────────────────────────
 
     public static void success(String msg) {
-        println(GREEN + "  ✔ " + msg + RESET);
+        println("  [OK] " + msg);
     }
 
     public static void error(String msg) {
-        println(RED + "  ✘ " + msg + RESET);
+        println("  [ERROR] " + msg);
     }
 
     public static void warn(String msg) {
-        println(YELLOW + "  ⚠ " + msg + RESET);
+        println("  [WARN] " + msg);
     }
 
     public static void info(String msg) {
-        println(CYAN + "  ℹ " + msg + RESET);
+        println("  [INFO] " + msg);
     }
 
     public static void prompt(String msg) {
-        print(YELLOW + "  ▸ " + msg + RESET);
+        print("  > " + msg);
     }
 
     // ── Banner / Header ──────────────────────────────────────────
@@ -74,20 +65,20 @@ public class ConsoleUI {
         int width = 56;
         String line = repeat(H, width);
         println();
-        println(CYAN + BOLD + "  " + TL + line + TR + RESET);
+        println("  " + TL + line + TR);
         String padded = centerPad(title, width);
-        println(CYAN + BOLD + "  " + V + padded + V + RESET);
-        println(CYAN + BOLD + "  " + BL + line + BR + RESET);
+        println("  " + V + padded + V);
+        println("  " + BL + line + BR);
     }
 
     public static void printSectionHeader(String title) {
         println();
-        println(MAGENTA + BOLD + "  ╔══ " + title + " ══╗" + RESET);
+        println("  === " + title + " ===");
     }
 
     public static void printSubHeader(String title) {
         println();
-        println(BLUE + BOLD + "  ── " + title + " ──" + RESET);
+        println("  -- " + title + " --");
     }
 
     // ── Menu ─────────────────────────────────────────────────────
@@ -98,11 +89,7 @@ public class ConsoleUI {
         for (String[] item : items) {
             String key = item[0];
             String label = item[1];
-            if ("0".equals(key)) {
-                println(DIM + "    [" + RED + key + DIM + "] " + RED + label + RESET);
-            } else {
-                println(DIM + "    [" + CYAN + key + DIM + "] " + WHITE + label + RESET);
-            }
+            println("    [" + key + "] " + label);
         }
         println();
         prompt("Select an option: ");
@@ -140,17 +127,17 @@ public class ConsoleUI {
         String indent = "    ";
 
         // Top border
-        println(DIM + indent + TL + topBorder(widths) + TR + RESET);
+        println(indent + TL + topBorder(widths) + TR);
 
         // Header row
-        StringBuilder headerRow = new StringBuilder(DIM + indent + V + RESET);
+        StringBuilder headerRow = new StringBuilder(indent + V);
         for (int i = 0; i < cols; i++) {
-            headerRow.append(BOLD + CYAN + padCell(headers[i], widths[i]) + RESET + DIM + V + RESET);
+            headerRow.append(padCell(headers[i], widths[i])).append(V);
         }
         println(headerRow.toString());
 
         // Header separator
-        println(DIM + indent + LT + midBorder(widths) + RT + RESET);
+        println(indent + LT + midBorder(widths) + RT);
 
         // Data rows
         if (rows.isEmpty()) {
@@ -158,20 +145,20 @@ public class ConsoleUI {
             for (int w : widths) totalWidth += w + 1;
             totalWidth -= 1;
             String emptyMsg = centerPad("No data found", totalWidth);
-            println(DIM + indent + V + RESET + DIM + emptyMsg + DIM + V + RESET);
+            println(indent + V + emptyMsg + V);
         } else {
             for (String[] row : rows) {
-                StringBuilder rowStr = new StringBuilder(DIM + indent + V + RESET);
+                StringBuilder rowStr = new StringBuilder(indent + V);
                 for (int i = 0; i < cols; i++) {
                     String val = (i < row.length) ? row[i] : "";
-                    rowStr.append(padCell(val, widths[i]) + DIM + V + RESET);
+                    rowStr.append(padCell(val, widths[i])).append(V);
                 }
                 println(rowStr.toString());
             }
         }
 
         // Bottom border
-        println(DIM + indent + BL + bottomBorder(widths) + BR + RESET);
+        println(indent + BL + bottomBorder(widths) + BR);
     }
 
     // ── Detail Card ──────────────────────────────────────────────
@@ -188,7 +175,7 @@ public class ConsoleUI {
         for (String[] f : fields) {
             String key = f[0];
             String val = f[1];
-            println(DIM + "    " + CYAN + padRight(key, maxKeyLen) + DIM + " : " + WHITE + val + RESET);
+            println("    " + padRight(key, maxKeyLen) + " : " + val);
         }
     }
 
@@ -203,7 +190,6 @@ public class ConsoleUI {
         int boxWidth = 22;
         String line = repeat(H, boxWidth);
 
-        // Top borders
         StringBuilder top = new StringBuilder("    ");
         StringBuilder mid = new StringBuilder("    ");
         StringBuilder lbl = new StringBuilder("    ");
@@ -212,12 +198,11 @@ public class ConsoleUI {
         for (String[] stat : stats) {
             String label = stat[0];
             String value = stat[1];
-            String color = stat[2];
 
-            top.append(color).append(TL).append(line).append(TR).append(RESET).append("  ");
-            mid.append(color).append(V).append(BOLD).append(centerPad(value, boxWidth)).append(RESET).append(color).append(V).append(RESET).append("  ");
-            lbl.append(color).append(V).append(DIM).append(centerPad(label, boxWidth)).append(RESET).append(color).append(V).append(RESET).append("  ");
-            bot.append(color).append(BL).append(line).append(BR).append(RESET).append("  ");
+            top.append(TL).append(line).append(TR).append("  ");
+            mid.append(V).append(centerPad(value, boxWidth)).append(V).append("  ");
+            lbl.append(V).append(centerPad(label, boxWidth)).append(V).append("  ");
+            bot.append(BL).append(line).append(BR).append("  ");
         }
 
         println(top.toString());
